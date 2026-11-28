@@ -109,29 +109,54 @@ def hoja_calibracion(wb, filas):
     if not os.path.exists(ruta):
         return None
     with open(ruta, encoding="utf-8-sig") as f:
-        humanos = {(int(x["prueba"]), x["inciso"].strip().lower()): x["puntaje_humano"].strip()
-                   for x in csv.DictReader(f, delimiter=";") if x.get("prueba", "").strip().isdigit()}
+        humanos = {(int(x["prueba"]), x["inciso"].strip().lower()):
+                   (x["puntaje_humano"].strip(), (x.get("comentario_humano") or "").strip())
+                   for x in csv.DictReader(f, delimiter=";")
+                   if x.get("prueba", "").strip().isdigit() and x["puntaje_humano"].strip() != "sin corregir"}
     ws = wb.create_sheet("Calibración")
-    ws.append(["Prueba", "Inciso", "Tú", "IA", "¿Coinciden?", "Estado IA", "Alertas"])
+    ws.append(["Prueba", "Inciso", "Tú", "IA", "Diferencia (IA − tú)", "¿Coinciden?", "Estado IA", "Alertas",
+               "Tu comentario", "Comentario IA"])
     total = iguales = 0
+    por_inciso = {}
     for r in filas:
         clave = (r["prueba"], r["inciso"])
         if clave not in humanos:
             continue
-        h = humanos[clave]
+        h, h_com = humanos[clave]
         ia = formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else "sin puntaje"
         hp, ip = leer_puntaje(h), leer_puntaje(ia)
+        dif = ""
         if hp is None:
-            coincide = "IA sin puntaje ✓" if ip is None or r["estado"] == "REVISAR" else "✗ (IA puso nota)"
+            ok = ip is None or r["estado"] == "REVISAR"
+            coincide = "✓ (IA no puso nota)" if ok else "✗ (IA puso nota)"
         else:
-            coincide = "✓" if ip is not None and abs(sum(hp) - sum(ip)) < 1e-6 else "✗"
+            ok = ip is not None and abs(sum(hp) - sum(ip)) < 1e-6
+            coincide = "✓" if ok else "✗"
+            dif = (sum(ip) - sum(hp)) if ip is not None else ""
         total += 1
-        iguales += coincide.startswith("✓") or coincide.endswith("✓")
-        ws.append([r["prueba"], r["inciso"], h, ia, coincide, r["estado"], ", ".join(r["alertas"])])
-        ws.cell(ws.max_row, 5).fill = VERDE if "✓" in coincide else ROJO
+        iguales += ok
+        est = por_inciso.setdefault(r["inciso"], {"n": 0, "ok": 0, "difs": []})
+        est["n"] += 1
+        est["ok"] += ok
+        if dif != "":
+            est["difs"].append(dif)
+        ws.append([r["prueba"], r["inciso"], h, ia, dif, coincide, r["estado"], ", ".join(r["alertas"]),
+                   h_com, r["comentario"]])
+        ws.cell(ws.max_row, 6).fill = VERDE if ok else ROJO
+        for c in (8, 9, 10):
+            ws.cell(ws.max_row, c).alignment = Alignment(wrap_text=True, vertical="top")
     ws.append([])
-    ws.append(["Coincidencias", f"{iguales}/{total}", f"{(iguales / total * 100) if total else 0:.0f}%"])
-    ajustar(ws, {"A": 10, "B": 7, "C": 12, "D": 12, "E": 16, "F": 10, "G": 50})
+    ws.append(["TOTAL", f"{iguales}/{total}", f"{(iguales / total * 100) if total else 0:.0f}%"])
+    ws.append([])
+    ws.append(["Inciso", "Coinciden", "%", "Diferencia promedio", "IA da más puntos (veces)", "IA da menos (veces)"])
+    for c in ws[ws.max_row]:
+        c.font = Font(bold=True)
+    for inciso in sorted(por_inciso):
+        e = por_inciso[inciso]
+        d = e["difs"]
+        ws.append([inciso, f"{e['ok']}/{e['n']}", f"{e['ok'] / e['n'] * 100:.0f}%",
+                   round(sum(d) / len(d), 2) if d else "", sum(x > 0 for x in d), sum(x < 0 for x in d)])
+    ajustar(ws, {"A": 10, "B": 9, "C": 9, "D": 11, "E": 12, "F": 14, "G": 10, "H": 40, "I": 40, "J": 40})
     return iguales, total
 
 

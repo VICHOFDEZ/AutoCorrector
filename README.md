@@ -96,8 +96,8 @@ No toca preguntas que ya tenían nota (salvo con `--sobrescribir`). Todo queda r
 ---
 
 ## Calibración (antes de usarlo con el curso)
-1. Copia `calibracion_ejemplo.csv` como `calibracion.csv` y escribe tus puntajes de algunas pruebas que ya corregiste a mano (`6-2`, `0`, `no se leyo`…).
-2. Corre los pasos 1, 2 y 3 con esas pruebas. El Excel trae una hoja **Calibración** que compara la IA contigo.
+1. Corrige a mano en eMarking algunas pruebas (sin mirar lo que hizo la IA) y corre `python exportar_mis_notas.py`: lee tus notas y comentarios desde eMarking y crea `calibracion.csv` solo. (También puedes escribirlo a mano como `calibracion_ejemplo.csv`.)
+2. Corre los pasos 1, 2 y 3 con esas pruebas. El Excel trae una hoja **Calibración** que compara la IA contigo: total, por pregunta, si la IA da más o menos puntos, y tus comentarios al lado de los de la IA.
 3. Puedes correr el paso 2 con Gemini y con Claude y comparar cuál coincide más.
 
 ---

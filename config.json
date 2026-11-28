@@ -1,6 +1,6 @@
 {
   "pauta": "pautas/MAT109_P3.json",
-  "incisos_a_corregir": ["3a", "3b", "4a", "4b"],
+  "incisos_a_corregir": ["1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b", "5a", "5b"],
 
   "ia": {
     "proveedor": "gemini",
