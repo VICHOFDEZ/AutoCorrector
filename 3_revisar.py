@@ -1,0 +1,168 @@
+"""
+PASO 3 — Armar el Excel de revisión.
+
+    python 3_revisar.py                → usa la IA de config.json
+    python 3_revisar.py --ia claude    → resultados de Claude
+    python 3_revisar.py --ia agente    → resultados del modo agente (Antigravity / Claude Code)
+
+Crea revision_<ia>.xlsx con:
+  - Hoja "Revisión": una fila por prueba e inciso. Revisas, corriges si hace falta y marcas SUBIR = SI.
+  - Hoja "Detalle": qué niveles dio por cumplidos la IA y con qué evidencia.
+  - Hoja "Calibración": si existe calibracion.csv, compara la IA con tus puntajes.
+El puntaje lo calcula el código (comun/reglas.py), no la IA.
+"""
+import argparse
+import csv
+import os
+
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.datavalidation import DataValidation
+
+from comun.emarking import BASE
+from comun.reglas import ALERTAS, RAIZ, cargar_json, config, decidir, formato_puntaje, leer_puntaje
+
+AMARILLO = PatternFill("solid", fgColor="FFF2CC")
+VERDE = PatternFill("solid", fgColor="E2EFDA")
+ROJO = PatternFill("solid", fgColor="F8CBAD")
+GRIS = PatternFill("solid", fgColor="D9D9D9")
+EDITABLE = PatternFill("solid", fgColor="DDEBF7")
+
+
+def leer(ruta):
+    return cargar_json(ruta) if os.path.exists(ruta) else None
+
+
+def resultados(carpeta, pauta, revisar_en_blanco, regla_niveles):
+    filas = []
+    for d in sorted((d for d in os.listdir(carpeta) if d.isdigit()), key=int):
+        base = os.path.join(carpeta, d)
+        l1, l2, ev = (leer(os.path.join(base, f)) for f in ("lectura1.json", "lectura2.json", "evaluacion.json"))
+        if not l1:
+            continue
+        for inciso in pauta["incisos"]:
+            if inciso not in l1.get("respuestas", {}):
+                continue
+            r = decidir(inciso, pauta["incisos"][inciso], l1["respuestas"][inciso],
+                        (l2 or {}).get("respuestas", {}).get(inciso) if l2 else None,
+                        (ev or {}).get(inciso), revisar_en_blanco, regla_niveles)
+            r["prueba"] = int(d)
+            filas.append(r)
+    return filas
+
+
+def ajustar(ws, anchos):
+    for col, ancho in anchos.items():
+        ws.column_dimensions[col].width = ancho
+    for celda in ws[1]:
+        celda.font = Font(bold=True, color="FFFFFF")
+        celda.fill = PatternFill("solid", fgColor="305496")
+        celda.alignment = Alignment(wrap_text=True, vertical="center")
+    ws.freeze_panes = "C2"
+    ws.auto_filter.ref = ws.dimensions
+
+
+def hoja_revision(wb, filas):
+    ws = wb.active
+    ws.title = "Revisión"
+    ws.append(["Prueba", "Inciso", "Estado", "Alertas", "Puntaje IA", "Comentario IA", "Páginas",
+               "Transcripción", "PUNTAJE FINAL", "COMENTARIO FINAL", "SUBIR"])
+    for r in filas:
+        puntaje_ia = formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else ""
+        ws.append([r["prueba"], r["inciso"], r["estado"], "\n".join(ALERTAS[a] for a in r["alertas"]),
+                   puntaje_ia, r["comentario"], ", ".join(map(str, r["paginas"])), r["transcripcion"],
+                   puntaje_ia, r["comentario"], "SI" if r["estado"] == "OK" else "NO"])
+        fila = ws.max_row
+        ws.cell(fila, 1).hyperlink = f"{BASE}/mod/emarking/marking/index.php?id={r['prueba']}"
+        ws.cell(fila, 1).font = Font(color="0563C1", underline="single")
+        color = VERDE if r["estado"] == "OK" else (ROJO if r["puntaje"] is None else AMARILLO)
+        for c in range(1, 8):
+            ws.cell(fila, c).fill = color
+        for c in (9, 10, 11):
+            ws.cell(fila, c).fill = EDITABLE
+        for c in range(1, 12):
+            ws.cell(fila, c).alignment = Alignment(wrap_text=True, vertical="top")
+    dv = DataValidation(type="list", formula1='"SI,NO"', allow_blank=False)
+    ws.add_data_validation(dv)
+    dv.add(f"K2:K{max(2, ws.max_row)}")
+    ajustar(ws, {"A": 10, "B": 7, "C": 10, "D": 28, "E": 9, "F": 40, "G": 9, "H": 60, "I": 11, "J": 40, "K": 8})
+
+
+def hoja_detalle(wb, filas):
+    ws = wb.create_sheet("Detalle")
+    ws.append(["Prueba", "Inciso", "Nivel (pts)", "Descriptor", "IA dice cumplido", "Aceptado por el código",
+               "Evidencia citada por la IA", "Razón de la IA"])
+    for r in filas:
+        for d in r["detalle"]:
+            ws.append([r["prueba"], r["inciso"], d["puntaje"], d["descriptor"], "Sí" if d["cumplido_ia"] else "No",
+                       "Sí" if d["aceptado"] else "No", d["evidencia"], d["razon"]])
+            if d["cumplido_ia"] and not d["aceptado"]:
+                for c in range(1, 9):
+                    ws.cell(ws.max_row, c).fill = ROJO
+            for c in range(1, 9):
+                ws.cell(ws.max_row, c).alignment = Alignment(wrap_text=True, vertical="top")
+    ajustar(ws, {"A": 10, "B": 7, "C": 8, "D": 40, "E": 10, "F": 11, "G": 45, "H": 50})
+
+
+def hoja_calibracion(wb, filas):
+    ruta = os.path.join(RAIZ, "calibracion.csv")
+    if not os.path.exists(ruta):
+        return None
+    with open(ruta, encoding="utf-8-sig") as f:
+        humanos = {(int(x["prueba"]), x["inciso"].strip().lower()): x["puntaje_humano"].strip()
+                   for x in csv.DictReader(f, delimiter=";") if x.get("prueba", "").strip().isdigit()}
+    ws = wb.create_sheet("Calibración")
+    ws.append(["Prueba", "Inciso", "Tú", "IA", "¿Coinciden?", "Estado IA", "Alertas"])
+    total = iguales = 0
+    for r in filas:
+        clave = (r["prueba"], r["inciso"])
+        if clave not in humanos:
+            continue
+        h = humanos[clave]
+        ia = formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else "sin puntaje"
+        hp, ip = leer_puntaje(h), leer_puntaje(ia)
+        if hp is None:
+            coincide = "IA sin puntaje ✓" if ip is None or r["estado"] == "REVISAR" else "✗ (IA puso nota)"
+        else:
+            coincide = "✓" if ip is not None and abs(sum(hp) - sum(ip)) < 1e-6 else "✗"
+        total += 1
+        iguales += coincide.startswith("✓") or coincide.endswith("✓")
+        ws.append([r["prueba"], r["inciso"], h, ia, coincide, r["estado"], ", ".join(r["alertas"])])
+        ws.cell(ws.max_row, 5).fill = VERDE if "✓" in coincide else ROJO
+    ws.append([])
+    ws.append(["Coincidencias", f"{iguales}/{total}", f"{(iguales / total * 100) if total else 0:.0f}%"])
+    ajustar(ws, {"A": 10, "B": 7, "C": 12, "D": 12, "E": 16, "F": 10, "G": 50})
+    return iguales, total
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ia", help="gemini, claude o agente")
+    args = ap.parse_args()
+    cfg = config()
+    ia = args.ia or cfg["ia"]["proveedor"]
+    carpeta = os.path.join(RAIZ, "resultados", ia)
+    if not os.path.isdir(carpeta):
+        print(f"❌ No hay resultados en resultados/{ia}. Corre primero el paso 2.")
+        return
+    pauta = cargar_json(os.path.join(RAIZ, cfg["pauta"]))
+    filas = resultados(carpeta, pauta, cfg["ia"].get("revisar_en_blanco", True),
+                       cfg["ia"].get("regla_niveles", "mas_alto"))
+
+    wb = Workbook()
+    hoja_revision(wb, filas)
+    hoja_detalle(wb, filas)
+    calib = hoja_calibracion(wb, filas)
+    ruta = os.path.join(RAIZ, f"revision_{ia}.xlsx")
+    wb.save(ruta)
+
+    ok = sum(r["estado"] == "OK" for r in filas)
+    print(f"✅ {os.path.basename(ruta)}: {len(filas)} filas — {ok} OK, {len(filas) - ok} para REVISAR.")
+    if calib:
+        print(f"🎯 Calibración: la IA coincide contigo en {calib[0]} de {calib[1]} incisos.")
+    print("Abre el Excel, revisa las filas amarillas/rojas, ajusta PUNTAJE FINAL / COMENTARIO FINAL "
+          "y pon SUBIR = SI en lo que apruebes. Luego: python 4_subir.py " + os.path.basename(ruta))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,161 @@
+"""Reglas que decide el CÓDIGO (no la IA): puntaje, verificación de evidencia y alertas."""
+import json
+import os
+import re
+from difflib import SequenceMatcher
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+ALERTAS = {
+    "NO_ENCONTRADA": "No se encontró la respuesta en la prueba",
+    "EN_BLANCO": "Respuesta en blanco",
+    "ILEGIBLE": "Hay partes ilegibles",
+    "LECTURAS_DIFIEREN": "Las dos lecturas del manuscrito no coinciden",
+    "EVIDENCIA_FALSA": "La IA citó algo que no está en la transcripción",
+    "NIVELES_SALTADOS": "Cumple un nivel alto sin cumplir uno anterior",
+    "SIN_DESARROLLO": "Resultado sin desarrollo",
+    "METODO_DISTINTO": "Usa un método distinto a la pauta",
+    "DESCUENTO": "La IA propone descuento",
+    "CONFIANZA_BAJA": "La IA no está segura",
+    "ERROR_IA": "La IA falló",
+}
+
+
+def cargar_json(ruta):
+    with open(ruta, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def config():
+    return cargar_json(os.path.join(RAIZ, "config.json"))
+
+
+def _norm(texto):
+    t = str(texto).lower()
+    t = re.sub(r"\\(left|right|displaystyle|mathrm|text|quad|,|;|!)", "", t)
+    t = t.replace("\\cdot", "*").replace("\\times", "x")
+    return re.sub(r"[^0-9a-záéíóúñ=+\-*/^().,<>|]", "", t)
+
+
+def evidencia_existe(cita, transcripcion):
+    """True si la cita (o al menos el 80% de ella, contiguo) aparece en la transcripción."""
+    c, t = _norm(cita), _norm(transcripcion)
+    if not c:
+        return False
+    if c in t:
+        return True
+    m = SequenceMatcher(None, c, t, autojunk=False).find_longest_match(0, len(c), 0, len(t))
+    return m.size >= 0.8 * len(c)
+
+
+def similitud(a, b):
+    return SequenceMatcher(None, _norm(a), _norm(b), autojunk=False).ratio()
+
+
+def formato_puntaje(nivel, descuento):
+    n = f"{nivel:g}"
+    return f"{n}{descuento:+g}" if descuento else n
+
+
+def leer_puntaje(texto):
+    """'6-2' → (6, -2) ; '4' → (4, 0) ; 'ilegible' → None."""
+    t = str(texto).strip().replace(",", ".").replace(" ", "")
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)?", t)
+    if not m:
+        return None
+    return float(m.group(1)), float(m.group(2) or 0)
+
+
+def decidir(inciso, pauta_inciso, lectura, lectura2, evaluacion, revisar_en_blanco=True,
+            regla_niveles="mas_alto"):
+    """Combina transcripción + evaluación de la IA y devuelve el resultado final del inciso."""
+    niveles_pauta = sorted(pauta_inciso["niveles"], key=lambda n: n["puntaje"])
+    maximo = niveles_pauta[-1]["puntaje"]
+    alertas, detalle = [], []
+    res = {"inciso": inciso, "nivel": None, "descuento": 0, "puntaje": None, "comentario": "",
+           "paginas": (lectura or {}).get("paginas", []), "transcripcion": (lectura or {}).get("transcripcion", ""),
+           "detalle": detalle, "alertas": alertas}
+
+    estado = (lectura or {}).get("estado", "no_encontrada")
+    if estado == "no_encontrada":
+        alertas.append("NO_ENCONTRADA")
+        return _cerrar(res)
+    if estado == "en_blanco":
+        res.update(nivel=0, puntaje=0, comentario="No responde.")
+        if revisar_en_blanco:
+            alertas.append("EN_BLANCO")
+        return _cerrar(res)
+
+    if (lectura.get("partes_ilegibles") or 0) > 0 or "[ilegible]" in res["transcripcion"]:
+        alertas.append("ILEGIBLE")
+    if lectura2 is not None:
+        if lectura2.get("estado") != estado or similitud(res["transcripcion"], lectura2.get("transcripcion", "")) < 0.85:
+            alertas.append("LECTURAS_DIFIEREN")
+
+    if not evaluacion:
+        alertas.append("ERROR_IA")
+        return _cerrar(res)
+
+    # 1) Validar cada nivel: cumplido + evidencia que EXISTE en la transcripción
+    por_puntaje = {float(n.get("puntaje", -1)): n for n in evaluacion.get("niveles", [])}
+    validos = []
+    for nivel in niveles_pauta:
+        if nivel["puntaje"] == 0:
+            continue
+        ev = por_puntaje.get(float(nivel["puntaje"]), {})
+        cumplido = bool(ev.get("cumplido"))
+        evidencia = ev.get("evidencia", "")
+        ok = cumplido and evidencia_existe(evidencia, res["transcripcion"])
+        if cumplido and not ok:
+            alertas.append("EVIDENCIA_FALSA")
+        if ok:
+            validos.append(nivel["puntaje"])
+        detalle.append({"puntaje": nivel["puntaje"], "descriptor": nivel["descriptor"], "cumplido_ia": cumplido,
+                        "aceptado": ok, "evidencia": evidencia, "razon": ev.get("razon", "")})
+
+    # 2) El nivel lo calcula el código.
+    #    "consecutivos": cuenta niveles desde abajo mientras estén todos cumplidos.
+    #    "mas_alto": el nivel más alto con evidencia válida (lo que falte se refleja en el descuento).
+    #    Si es solo resultado sin desarrollo, siempre se usa "consecutivos" (no se regalan niveles).
+    consecutivo = 0
+    for n in niveles_pauta:
+        if n["puntaje"] == 0:
+            continue
+        if n["puntaje"] not in validos:
+            break
+        consecutivo = n["puntaje"]
+    mas_alto = max(validos) if validos else 0
+    if mas_alto != consecutivo:
+        alertas.append("NIVELES_SALTADOS")
+    usar_consecutivos = regla_niveles == "consecutivos" or evaluacion.get("solo_resultado")
+    nivel = consecutivo if usar_consecutivos else mas_alto
+
+    descuento = float(evaluacion.get("descuento") or 0)
+    descuento = max(-2.0, min(0.0, descuento))
+    if descuento and nivel > 0:
+        alertas.append("DESCUENTO")
+    else:
+        descuento = 0.0
+
+    if evaluacion.get("solo_resultado"):
+        alertas.append("SIN_DESARROLLO")
+    if evaluacion.get("metodo_distinto"):
+        alertas.append("METODO_DISTINTO")
+    if evaluacion.get("confianza", "alta") != "alta":
+        alertas.append("CONFIANZA_BAJA")
+
+    comentario = (evaluacion.get("comentario") or "").strip()
+    if descuento and not comentario:
+        comentario = (evaluacion.get("motivo_descuento") or "").strip()
+    if not comentario and nivel < maximo:
+        faltante = next((d["descriptor"] for d in detalle if not d["aceptado"]), "")
+        comentario = f"No logra: {faltante}" if faltante else ""
+
+    res.update(nivel=nivel, descuento=descuento, puntaje=nivel + descuento, comentario=comentario)
+    return _cerrar(res)
+
+
+def _cerrar(res):
+    res["alertas"] = sorted(set(res["alertas"]), key=list(ALERTAS).index)
+    res["estado"] = "REVISAR" if res["alertas"] else "OK"
+    return res
