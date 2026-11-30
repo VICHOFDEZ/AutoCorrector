@@ -29,6 +29,14 @@ GRIS = PatternFill("solid", fgColor="D9D9D9")
 EDITABLE = PatternFill("solid", fgColor="DDEBF7")
 
 
+def anexar(ws, fila):
+    """Agrega una fila escribiendo todo como texto: así '= 2(2,-1,0)' no se toma como fórmula de Excel."""
+    ws.append(fila)
+    for celda in ws[ws.max_row]:
+        if isinstance(celda.value, str) and celda.value.startswith("="):
+            celda.data_type = "s"
+
+
 def leer(ruta):
     return cargar_json(ruta) if os.path.exists(ruta) else None
 
@@ -65,11 +73,11 @@ def ajustar(ws, anchos):
 def hoja_revision(wb, filas):
     ws = wb.active
     ws.title = "Revisión"
-    ws.append(["Prueba", "Inciso", "Estado", "Alertas", "Puntaje IA", "Comentario IA", "Páginas",
+    anexar(ws, ["Prueba", "Inciso", "Estado", "Alertas", "Puntaje IA", "Comentario IA", "Páginas",
                "Transcripción", "PUNTAJE FINAL", "COMENTARIO FINAL", "SUBIR"])
     for r in filas:
         puntaje_ia = formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else ""
-        ws.append([r["prueba"], r["inciso"], r["estado"], "\n".join(ALERTAS[a] for a in r["alertas"]),
+        anexar(ws, [r["prueba"], r["inciso"], r["estado"], "\n".join(ALERTAS[a] for a in r["alertas"]),
                    puntaje_ia, r["comentario"], ", ".join(map(str, r["paginas"])), r["transcripcion"],
                    puntaje_ia, r["comentario"], "SI" if r["estado"] == "OK" else "NO"])
         fila = ws.max_row
@@ -90,11 +98,11 @@ def hoja_revision(wb, filas):
 
 def hoja_detalle(wb, filas):
     ws = wb.create_sheet("Detalle")
-    ws.append(["Prueba", "Inciso", "Nivel (pts)", "Descriptor", "IA dice cumplido", "Aceptado por el código",
+    anexar(ws, ["Prueba", "Inciso", "Nivel (pts)", "Descriptor", "IA dice cumplido", "Aceptado por el código",
                "Evidencia citada por la IA", "Razón de la IA"])
     for r in filas:
         for d in r["detalle"]:
-            ws.append([r["prueba"], r["inciso"], d["puntaje"], d["descriptor"], "Sí" if d["cumplido_ia"] else "No",
+            anexar(ws, [r["prueba"], r["inciso"], d["puntaje"], d["descriptor"], "Sí" if d["cumplido_ia"] else "No",
                        "Sí" if d["aceptado"] else "No", d["evidencia"], d["razon"]])
             if d["cumplido_ia"] and not d["aceptado"]:
                 for c in range(1, 9):
@@ -114,7 +122,7 @@ def hoja_calibracion(wb, filas):
                    for x in csv.DictReader(f, delimiter=";")
                    if x.get("prueba", "").strip().isdigit() and x["puntaje_humano"].strip() != "sin corregir"}
     ws = wb.create_sheet("Calibración")
-    ws.append(["Prueba", "Inciso", "Tú", "IA", "Diferencia (IA − tú)", "¿Coinciden?", "Estado IA", "Alertas",
+    anexar(ws, ["Prueba", "Inciso", "Tú", "IA", "Diferencia (IA − tú)", "¿Coinciden?", "Estado IA", "Alertas",
                "Tu comentario", "Comentario IA"])
     total = iguales = 0
     por_inciso = {}
@@ -140,21 +148,21 @@ def hoja_calibracion(wb, filas):
         est["ok"] += ok
         if dif != "":
             est["difs"].append(dif)
-        ws.append([r["prueba"], r["inciso"], h, ia, dif, coincide, r["estado"], ", ".join(r["alertas"]),
+        anexar(ws, [r["prueba"], r["inciso"], h, ia, dif, coincide, r["estado"], ", ".join(r["alertas"]),
                    h_com, r["comentario"]])
         ws.cell(ws.max_row, 6).fill = VERDE if ok else ROJO
         for c in (8, 9, 10):
             ws.cell(ws.max_row, c).alignment = Alignment(wrap_text=True, vertical="top")
-    ws.append([])
-    ws.append(["TOTAL", f"{iguales}/{total}", f"{(iguales / total * 100) if total else 0:.0f}%"])
-    ws.append([])
-    ws.append(["Inciso", "Coinciden", "%", "Diferencia promedio", "IA da más puntos (veces)", "IA da menos (veces)"])
+    anexar(ws, [])
+    anexar(ws, ["TOTAL", f"{iguales}/{total}", f"{(iguales / total * 100) if total else 0:.0f}%"])
+    anexar(ws, [])
+    anexar(ws, ["Inciso", "Coinciden", "%", "Diferencia promedio", "IA da más puntos (veces)", "IA da menos (veces)"])
     for c in ws[ws.max_row]:
         c.font = Font(bold=True)
     for inciso in sorted(por_inciso):
         e = por_inciso[inciso]
         d = e["difs"]
-        ws.append([inciso, f"{e['ok']}/{e['n']}", f"{e['ok'] / e['n'] * 100:.0f}%",
+        anexar(ws, [inciso, f"{e['ok']}/{e['n']}", f"{e['ok'] / e['n'] * 100:.0f}%",
                    round(sum(d) / len(d), 2) if d else "", sum(x > 0 for x in d), sum(x < 0 for x in d)])
     ajustar(ws, {"A": 10, "B": 9, "C": 9, "D": 11, "E": 12, "F": 14, "G": 10, "H": 40, "I": 40, "J": 40})
     return iguales, total
