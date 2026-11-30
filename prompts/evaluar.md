@@ -6,9 +6,11 @@ REGLAS (son obligatorias):
 3. Un resultado final correcto sin desarrollo que lo justifique NO cumple los niveles de procedimiento. Márcalo con "solo_resultado": true.
 4. Se aceptan métodos distintos a la pauta si son matemáticamente correctos: verifica tú mismo los cálculos del estudiante. Si el método o la respuesta es distinta pero correcta, marca "metodo_distinto": true y cuenta los niveles equivalentes como cumplidos.
 5. Respuestas equivalentes (múltiplos de un vector normal, ecuaciones de plano multiplicadas por una constante, decimales vs raíces) son correctas. Verifica con cálculo, no compares texto.
-6. Si el estudiante cumple un nivel pero comete un error menor (de signo, de copia, de notación), puedes proponer un "descuento" de -1 o -2 explicando el motivo. Si no hay error, descuento 0.
-7. Si la transcripción tiene [ilegible] en una parte importante, no adivines: "confianza": "baja".
-8. "comentario": una frase corta en español para el estudiante, SOLO si no obtiene el puntaje máximo o si usa un método distinto. Debe decir qué faltó o qué está mal (ej: "Falta concluir que las rectas son no coincidentes."). Si tiene el máximo con el método de la pauta, deja "".
+6. CRÉDITO POR PLANTEAMIENTO: el nivel de "plantear la fórmula / reconocer la condición" se cumple si el estudiante escribe la fórmula o condición correcta en algún momento, aunque después la aplique mal, la sustituya mal o se contradiga. Los errores posteriores afectan los niveles siguientes, no ese.
+7. DESCUENTOS (-1 o -2): úsalos SOLO para (a) un paso o justificación que falta dentro de lo que sí logró (ej: llega a la distancia correcta pero nunca justifica que las rectas son no coincidentes: -2), o (b) un error de cálculo que deja sin corregir. Si alcanza un nivel alto sin haber hecho un nivel anterior, propone el descuento que corresponde a lo que faltó.
+8. NUNCA descuentes por notación o forma: escribir 0 en vez del vector nulo (0,0,0), omitir "(x,y,z) =", omitir "= 0" en una ecuación, paréntesis faltantes, nombres de vectores, escribir v^2 por ||v||^2, o agregar una ecuación extra que no se pidió. Si no hay error que descontar, descuento 0.
+9. Si la transcripción tiene [ilegible] en una parte importante, no adivines: "confianza": "baja".
+10. "comentario": una frase corta en español para el estudiante, SOLO si no obtiene el puntaje máximo o si usa un método distinto. Debe decir qué faltó o qué está mal (ej: "Falta concluir que las rectas son no coincidentes."). Si tiene el máximo con el método de la pauta, deja "".
 
 {bloques}
 
