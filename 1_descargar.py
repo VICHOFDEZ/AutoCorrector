@@ -3,37 +3,22 @@ PASO 1 — Descargar las pruebas desde WebC.
 
     python 1_descargar.py todas                 → todas las pruebas de la lista (usa url_lista de config.json)
     python 1_descargar.py 351428 351429         → solo esas pruebas
+Con secciones en config.json: --seccion S1 (solo esa) · sin --seccion = todas, cada una en secciones/<nombre>/
 
 Resultado: una carpeta por prueba en pruebas/<numero>/ con pag_01.jpg, pag_02.jpg, ...
 Las pruebas que ya están descargadas no se vuelven a bajar.
 """
+import argparse
 import json
 import os
-import sys
 
 from comun.emarking import pedir_sesion
-from comun.reglas import RAIZ, config
+from comun.reglas import config, lista_secciones, titulo_seccion
 
 
-def main():
-    args = sys.argv[1:]
-    if not args:
-        print(__doc__)
-        return
-    em = pedir_sesion()
-
-    if args[0].lower() == "todas":
-        url = config()["emarking"]["url_lista"]
-        if url.startswith("PEGA_AQUI"):
-            print("❌ Primero pega en config.json → emarking → url_lista la URL de la página con la lista de pruebas.")
-            return
-        numeros = em.lista_de_pruebas(url)
-        print(f"📋 Encontré {len(numeros)} pruebas en la lista.")
-    else:
-        numeros = [int(a) for a in args if a.isdigit()]
-
+def descargar(em, numeros, base):
     for i, n in enumerate(numeros, 1):
-        carpeta = os.path.join(RAIZ, "pruebas", str(n))
+        carpeta = os.path.join(base, "pruebas", str(n))
         if os.path.exists(os.path.join(carpeta, "_listo")):
             print(f"[{i}/{len(numeros)}] Prueba {n}: ya estaba descargada.")
             continue
@@ -45,7 +30,7 @@ def main():
             if not urls:
                 with open(os.path.join(carpeta, "_paginas_crudo.json"), "w", encoding="utf-8") as f:
                     json.dump(crudo, f, ensure_ascii=False, indent=1)
-                print(f"[{i}/{len(numeros)}] Prueba {n}: ⚠️ no encontré imágenes. Revisa pruebas/{n}/_paginas_crudo.json")
+                print(f"[{i}/{len(numeros)}] Prueba {n}: ⚠️ no encontré imágenes. Revisa {carpeta}/_paginas_crudo.json")
                 continue
             for p, url in enumerate(urls, 1):
                 with open(os.path.join(carpeta, f"pag_{p:02d}.jpg"), "wb") as f:
@@ -55,6 +40,30 @@ def main():
         except Exception as e:
             print(f"[{i}/{len(numeros)}] Prueba {n}: ❌ {e}")
 
+
+def main():
+    ap = argparse.ArgumentParser(description="Descargar pruebas desde WebC")
+    ap.add_argument("que", nargs="+", help='"todas" o números de prueba')
+    ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json)")
+    args = ap.parse_args()
+    secciones = lista_secciones(config(), args.seccion)
+    todas = args.que[0].lower() == "todas"
+    if not todas and len(secciones) > 1:
+        print("❌ Para bajar pruebas sueltas indica la sección, ej: python 1_descargar.py 351428 --seccion S1")
+        return
+    for nombre, _, url in secciones:
+        if todas and (not url or url.startswith("PEGA_AQUI")):
+            print(f"❌ Falta la URL de la lista{' de la sección ' + nombre if nombre else ''} en config.json → emarking.")
+            return
+    em = pedir_sesion()
+    for nombre, base, url in secciones:
+        print(titulo_seccion(nombre))
+        if todas:
+            numeros = em.lista_de_pruebas(url)
+            print(f"📋 Encontré {len(numeros)} pruebas en la lista.")
+        else:
+            numeros = [int(a) for a in args.que if a.isdigit()]
+        descargar(em, numeros, base)
     print("\nListo. Recuerda cerrar sesión en WebC si ya no la usas.")
 
 

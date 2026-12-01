@@ -13,3 +13,5 @@ __pycache__/
 filtro.csv
 filtro_revision.pdf
 costos.csv
+# Secciones (datos de alumnos)
+secciones/

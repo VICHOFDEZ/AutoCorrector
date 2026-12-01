@@ -30,6 +30,34 @@ def config():
     return cargar_json(os.path.join(RAIZ, "config.json"))
 
 
+def lista_secciones(cfg, pedido=None):
+    """[(nombre, carpeta_base, url_lista)].
+    Con config.json → emarking → secciones: cada sección vive en secciones/<nombre>/ (pruebas, resultados, Excel...).
+    pedido: None o "todas" = todas · "S1" · "S1,S3". Sin secciones configuradas: [(None, RAIZ, url_lista)]."""
+    em = cfg.get("emarking", {})
+    tabla = {k: v for k, v in (em.get("secciones") or {}).items() if not str(k).startswith("_")}
+    if not tabla:
+        if pedido and pedido != "todas":
+            raise SystemExit("❌ config.json → emarking → secciones está vacío: no uses --seccion "
+                             "(o agrega las secciones con sus URL).")
+        return [(None, RAIZ, em.get("url_lista", ""))]
+    nombres = list(tabla) if not pedido or pedido == "todas" else [x.strip() for x in pedido.split(",") if x.strip()]
+    faltan = [x for x in nombres if x not in tabla]
+    if faltan:
+        raise SystemExit(f"❌ Estas secciones no están en config.json → emarking → secciones: {faltan}. "
+                         f"Las que hay: {list(tabla)}")
+    return [(x, os.path.join(RAIZ, "secciones", x), tabla[x]) for x in nombres]
+
+
+def numeros_en(base):
+    carpeta = os.path.join(base, "pruebas")
+    return sorted(int(d) for d in os.listdir(carpeta) if d.isdigit()) if os.path.isdir(carpeta) else []
+
+
+def titulo_seccion(nombre):
+    return f"\n══════════ Sección {nombre} ══════════" if nombre else ""
+
+
 def _rango(texto):
     """'6-9' → {6,7,8,9} ; '12' → {12} ; '6-9, 21' → {6,7,8,9,21}."""
     salida = set()

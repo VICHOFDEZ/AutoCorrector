@@ -120,7 +120,7 @@
      "descriptor": "Encuentra todas las soluciones correctas en [0, 2π): x ∈ {2π/3, π, 4π/3}."
     }
    ],
-   "respuestas_equivalentes": "La cuadrática puede aparecer multiplicada por −1 (−2cos² − 3cos − 1 = 0) o con un cambio de variable (u = cos x): es equivalente. Se acepta la fórmula general en vez de factorizar. Soluciones en grados (120°, 180°, 240°) son correctas."
+   "respuestas_equivalentes": "La cuadrática puede aparecer multiplicada por −1 (−2cos² − 3cos − 1 = 0) o con un cambio de variable (u = cos x): es equivalente. Se acepta la fórmula general en vez de factorizar. Soluciones en grados (120°, 180°, 240°) son correctas. Si obtiene correctamente, con desarrollo, solo 2 de las 3 soluciones: nivel 6 con descuento -1; si obtiene solo 1 de 3: nivel 6 con descuento -2 (regla 6e)."
   },
   "6": {
    "criterio_emarking": "Pregunta 6",
@@ -192,7 +192,7 @@
      "descriptor": "Reduce el ángulo, evalúa las funciones trigonométricas y expresa z⁷."
     }
    ],
-   "respuestas_equivalentes": "θ = 120° es equivalente a 2π/3. Para z⁷ son equivalentes 128 cis(2π/3), 128 cis(14π/3 − 4π) y −64 + 64√3 i. El argumento −4π/3 NO está en ]−π, π] para z (es error en el nivel 2)."
+   "respuestas_equivalentes": "θ = 120° es equivalente a 2π/3. Para z⁷ son equivalentes 128 cis(2π/3), 128 cis(14π/3 − 4π) y −64 + 64√3 i. El argumento −4π/3 NO está en ]−π, π] para z (es error en el nivel 2). DECISIÓN DEL PROFESOR: si deja z⁷ = 128(cos(14π/3) + i sen(14π/3)) sin reducir el ángulo ni evaluar, IGUAL cumple el nivel 6 completo, sin descuento (la solución de la pauta termina ahí)."
   },
   "9": {
    "criterio_emarking": "Pregunta 9",

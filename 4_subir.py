@@ -48,7 +48,8 @@ def main():
     ap.add_argument("--sobrescribir", action="store_true")
     args = ap.parse_args()
 
-    filas = leer_excel(os.path.join(RAIZ, args.excel) if not os.path.isabs(args.excel) else args.excel)
+    ruta_excel = os.path.join(RAIZ, args.excel) if not os.path.isabs(args.excel) else args.excel
+    filas = leer_excel(ruta_excel)
     if not filas:
         print("No hay filas con SUBIR = SI.")
         return
@@ -59,7 +60,7 @@ def main():
     em = pedir_sesion()
     print(f"\n=== {'EJECUCIÓN' if args.ejecutar else 'SIMULACIÓN (no se escribe nada)'}: "
           f"{len(filas)} incisos en {len(por_prueba)} pruebas ===\n")
-    ruta_log = os.path.join(RAIZ, f"log_subida_{datetime.now():%Y%m%d_%H%M%S}.csv")
+    ruta_log = os.path.join(os.path.dirname(ruta_excel), f"log_subida_{datetime.now():%Y%m%d_%H%M%S}.csv")
     with open(ruta_log, "w", newline="", encoding="utf-8-sig") as flog:
         log = csv.writer(flog, delimiter=";")
         log.writerow(["fecha", "prueba", "inciso", "puntaje", "estado", "detalle"])
