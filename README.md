@@ -4,6 +4,8 @@ Descarga las pruebas de eMarking, aparta las páginas vacías, las corrige con C
 para que **tú revises**. Después sube a eMarking solo lo que aprobaste: puntaje por pregunta y un comentario corto.
 **No usa mouse ni capturas de pantalla.**
 
+📋 **Todos los comandos con sus opciones: [COMANDOS.md](COMANDOS.md)**
+
 ```
 1_descargar → 1b_filtrar → (revisas filtro_revision.pdf) → 2_corregir → 3_revisar → (revisas el Excel) → 4_subir
 ```
@@ -53,7 +55,7 @@ Siempre en la terminal, **dentro de la carpeta del proyecto** (`cd "ruta\de\la\c
 | Evaluación | Claude **Opus 5.5** | siempre | Compara **solo el texto transcrito** con la pauta: qué niveles cumple y con qué cita exacta. |
 
 Los pasos van en lotes sucesivos (automático; normalmente 2–3 lotes de < 1 hora). El costo de cada paso queda en `costos.csv`.
-Opciones: `--rapido` (sin lote, ~20–30 min, el doble de precio) · `--solo-evaluar` (rehace solo la evaluación, para calibrar barato) · `--rehacer` · `351428 351429` (solo esas pruebas).
+Opciones: `--rapido` (sin lote, ~20–30 min, el doble de precio) · `--solo-evaluar` (rehace solo la evaluación, para calibrar barato) · `--evaluador sonnet` (otro evaluador solo esta vez, para comparar) · `--incisos 3a,3b` · `--rehacer` · `351428 351429` (solo esas pruebas).
 
 ### Colores del Excel
 - 🟩 **OK**: sin alertas, viene con `SUBIR = SI`. Revisa igual algunas al azar.

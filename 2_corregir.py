@@ -10,6 +10,7 @@ GEMINI (directo, una prueba a la vez):
 
 Otras opciones:  351428 351429 (solo esas pruebas) · --incisos 3a,3b ("todos" = todos) · --rehacer (borra y vuelve a corregir)
                  --solo-evaluar (rehace SOLO la evaluación, reusando las lecturas: sirve para calibrar barato)
+                 --evaluador sonnet (evalúa con otro modelo solo esta vez; úsalo junto a --solo-evaluar para comparar)
 
 Qué hace con Claude, por prueba (la portada y las páginas apartadas por 1b_filtrar.py NO se envían):
   1) Lectura principal (Sonnet) y lectura de control (Haiku): transcriben el manuscrito SIN ver la pauta.
@@ -342,9 +343,14 @@ def main():
     ap.add_argument("--solo-evaluar", action="store_true")
     ap.add_argument("--esperar", action="store_true")
     ap.add_argument("--rapido", action="store_true")
+    ap.add_argument("--evaluador", choices=["opus", "sonnet", "haiku"],
+                    help="cambia SOLO por esta vez el modelo que evalúa (para comparar en la calibración)")
     args = ap.parse_args()
 
     cfg = config()
+    if args.evaluador:
+        cfg["ia"].setdefault("claude", {})["evaluacion"] = {"modelo": f"claude-{args.evaluador}-5-5", "esfuerzo": "medium"}
+        print(f"🔁 Evaluación con claude-{args.evaluador}-5-5 (solo esta vez).")
     pauta = cargar_json(os.path.join(RAIZ, cfg["pauta"]))
     incisos = (args.incisos or ",".join(cfg["incisos_a_corregir"])).replace(" ", "").split(",")
     if incisos == ["todos"]:
