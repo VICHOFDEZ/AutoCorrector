@@ -27,7 +27,7 @@ import shutil
 import numpy as np
 from PIL import Image, ImageFilter
 
-from comun.reglas import RAIZ, config
+from comun.reglas import RAIZ, cargar_json, config, paginas_utiles
 
 CARPETA_VACIAS = "posibles_vacias"
 MIN_PRUEBAS = 5
@@ -70,7 +70,7 @@ def deshacer(pruebas):
     print(f"↩️  {n} páginas devueltas a su lugar.")
 
 
-def hoja_revision(pruebas, saltar, filas):
+def hoja_revision(pruebas, saltar, filas, fuera=()):
     """PDF con miniaturas de todo lo que NO se enviará a la IA, para revisión humana."""
     from PIL import ImageDraw, ImageFont
     def cargar_fuente(tam):
@@ -102,7 +102,10 @@ def hoja_revision(pruebas, saltar, filas):
         for i in range(0, max(1, len(items)), col * fil):
             hoja = Image.new("RGB", (col * (tw + m) + m, fil * (th + 50) + 90), "white")
             d = ImageDraw.Draw(hoja)
-            d.text((m, 20), f"Prueba {p} — páginas que NO se envían a la IA ({len(items)})", fill="black", font=fuente_t)
+            d.text((m, 12), f"Prueba {p} — páginas que NO se envían a la IA ({len(items)})", fill="black", font=fuente_t)
+            if fuera:
+                d.text((m, 50), f"Tampoco se envían (son de otras preguntas, no se muestran): págs. {', '.join(map(str, fuera))}",
+                       fill="gray", font=fuente)
             for k, (n, ruta, nota) in enumerate(items[i:i + col * fil]):
                 x, y = m + (k % col) * (tw + m), 80 + (k // col) * (th + 50)
                 im = Image.open(ruta).convert("RGB")
@@ -138,6 +141,11 @@ def main():
     umbral = float(cfg.get("umbral_tinta", 0.5))
     sensibilidad = float(cfg.get("sensibilidad", 10))
     saltar = set(config()["ia"].get("saltar_paginas", [1]))
+    cfg_total = config()
+    incisos = cfg_total["incisos_a_corregir"]
+    if incisos == ["todos"]:
+        incisos = list(cargar_json(os.path.join(RAIZ, cfg_total["pauta"]))["incisos"])
+    utiles = paginas_utiles(cfg_total, incisos)
 
     pruebas = sorted(d for d in os.listdir(os.path.join(RAIZ, "pruebas")) if d.isdigit())
     if args.deshacer:
@@ -151,8 +159,12 @@ def main():
     paginas = sorted({int(f[4:6]) for p in pruebas for f in os.listdir(os.path.join(RAIZ, "pruebas", p))
                       if f.startswith("pag_") and f.endswith(".jpg")})
     filas, apartadas = [], 0
+    fuera = [n for n in paginas if n not in saltar and utiles is not None and n not in utiles]
+    if fuera:
+        print(f"📄 Preguntas a corregir: {', '.join(incisos)} → solo se revisan/envían las páginas "
+              f"{sorted(set(utiles) & set(paginas))}. Las demás ({len(fuera)} por prueba) quedan en su lugar y NO se envían.")
     for num in paginas:
-        if num in saltar:
+        if num in saltar or num in fuera:
             continue
         rutas = {p: os.path.join(RAIZ, "pruebas", p, f"pag_{num:02d}.jpg") for p in pruebas}
         rutas = {p: r for p, r in rutas.items() if os.path.exists(r)}
@@ -176,7 +188,7 @@ def main():
         w.writerow(["prueba", "pagina", "tinta", "decision"])
         w.writerows(sorted(filas, key=lambda x: (x[0], x[1])))
     total = len(filas)
-    pdf = hoja_revision(pruebas, saltar, filas)
+    pdf = hoja_revision(pruebas, saltar, filas, fuera)
     print(f"\n✅ {apartadas} de {total} páginas apartadas en '{CARPETA_VACIAS}/' ({apartadas / total * 100:.0f}%). "
           f"Detalle en filtro.csv. Para revertir: python 1b_filtrar.py --deshacer")
     if pdf:

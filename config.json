@@ -12,6 +12,9 @@
     "5a",
     "5b"
   ],
+  "paginas": {
+    "_explicacion": "Opcional. Páginas de cada pregunta (ej. \"3\": \"10-13\") y de la hoja extra. Si una pregunta a corregir no está aquí, se envían todas las páginas. Para desactivarlo deja {}."
+  },
   "ia": {
     "proveedor": "claude",
     "modelos": {

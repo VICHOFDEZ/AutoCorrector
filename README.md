@@ -15,9 +15,15 @@ para que **tú revises**. Después sube a eMarking solo lo que aprobaste: puntaj
 | # | Qué | Cómo |
 |---|---|---|
 | A1 | **Pauta** en `pautas/` | Pásale el PDF de la pauta a Claude y que la convierta al formato de `MAT109_P3.json`. |
-| A2 | **`config.json`** | `pauta` (archivo de A1) · `incisos_a_corregir` (ej. `["todos"]` o `["3a","3b"]`) · `emarking.url_lista` (URL de la página con la lista de pruebas). |
+| A2 | **`config.json`** | `pauta` (archivo de A1) · `incisos_a_corregir` (ej. `["todos"]` o `["3a","3b"]`) · `emarking.url_lista` (URL de la página con la lista de pruebas) · `paginas` (opcional, ver abajo). |
 | A3 | **API de Claude** | platform.claude.com → cargar crédito → crear API key → copiar `claves_ejemplo.json` como `claves.json` y pegarla en `"claude"`. Poner un **límite de gasto**. `claves.json` nunca se sube a GitHub. |
 | A4 | **Calibración** (recomendado con cada pauta nueva) | Corrige a mano 5 pruebas en eMarking, corre `python exportar_mis_notas.py` y luego los pasos B con esas 5. La hoja "Calibración" del Excel te dice cuánto coincide la IA contigo. Ajusta la pauta/reglas si hace falta y repite solo la evaluación con `--solo-evaluar`. |
+
+**Corregir solo algunas preguntas (más barato):** en `config.json` → `paginas`, anota en qué páginas está cada pregunta y la hoja extra, por ejemplo
+`"paginas": {"1": "2-5", "2": "6-9", "3": "10-13", "4": "14-17", "5": "18-20", "extra": "21-24"}` (también sirve por inciso: `"4a": "14-15"`).
+Con `incisos_a_corregir: ["3a","3b"]` solo se filtran y se envían las páginas 10–13 + 21–24. Mira el formato en una prueba descargada (`pruebas/<n>/`)
+y deja **una página de margen** si los alumnos suelen seguir en la página siguiente. Si una pregunta pedida no está en la tabla, se envían todas las páginas.
+Si la IA no encuentra una respuesta en esas páginas, queda en REVISAR ("No se encontró la respuesta en las páginas enviadas").
 
 Instalación (una sola vez): descargar el proyecto, abrir la carpeta en VS Code / Antigravity y en la terminal:
 ```

@@ -28,7 +28,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from comun.ia import IA, cuerpo_claude, extraer_json, imagen_b64, texto_de_mensaje
-from comun.reglas import RAIZ, cargar_json, config, similitud
+from comun.reglas import RAIZ, cargar_json, config, paginas_utiles, similitud
 
 CLAUDE_POR_DEFECTO = {
     "lectura": {"modelo": "claude-sonnet-5-5", "esfuerzo": "medium"},
@@ -77,20 +77,23 @@ def bloques_pauta(pauta, incisos):
     return "\n\n".join(partes)
 
 
-def paginas_de(numero, cfg, solo=None):
-    """Páginas que SÍ se envían: las de la carpeta (no las de posibles_vacias) menos saltar_paginas.
+def paginas_de(numero, cfg, incisos, solo=None):
+    """Páginas que SÍ se envían: las de la carpeta (no las de posibles_vacias) menos saltar_paginas,
+    y si config.json tiene "paginas", solo las de las preguntas a corregir + la hoja extra.
     Con `solo`, únicamente esos números de página."""
     carpeta = os.path.join(RAIZ, "pruebas", str(numero))
     saltar = set(cfg["ia"].get("saltar_paginas", [1]))
+    utiles = paginas_utiles(cfg, incisos)
     pags = sorted(f for f in os.listdir(carpeta) if f.startswith("pag_") and f.endswith(".jpg"))
-    pags = [(int(f[4:6]), os.path.join(carpeta, f)) for f in pags if int(f[4:6]) not in saltar]
+    pags = [(int(f[4:6]), os.path.join(carpeta, f)) for f in pags
+            if int(f[4:6]) not in saltar and (utiles is None or int(f[4:6]) in utiles)]
     if solo:
         pags = [p for p in pags if p[0] in solo] or pags
     return pags
 
 
 def entrada_lectura(numero, cfg, incisos, solo_paginas=None):
-    pags = paginas_de(numero, cfg, solo_paginas)
+    pags = paginas_de(numero, cfg, incisos, solo_paginas)
     texto = "\n".join(f"Imagen {k}: Página {num}" for k, (num, _) in enumerate(pags, 1))
     imgs = [imagen_b64(r, cfg["ia"].get("lado_max_imagen", 1700)) for _, r in pags]
     sistema = leer_prompt("transcribir.md").format(incisos=", ".join(incisos))
@@ -106,6 +109,17 @@ def entrada_evaluacion(lectura, pauta, incisos):
                         for i in respondidas)
     sistema = leer_prompt("evaluar.md").format(curso=pauta["nombre"], bloques=bloques_pauta(pauta, respondidas))
     return sistema, texto
+
+
+def _texto_rango(pags):
+    pags, partes, i = sorted(pags), [], 0
+    while i < len(pags):
+        j = i
+        while j + 1 < len(pags) and pags[j + 1] == pags[j] + 1:
+            j += 1
+        partes.append(f"{pags[i]}" if i == j else f"{pags[i]}-{pags[j]}")
+        i = j + 1
+    return ", ".join(partes)
 
 
 # --------------------------------------------------------------------------- cascada de lecturas
@@ -353,6 +367,11 @@ def main():
         elif args.solo_evaluar and existe(salida, n, "ev"):
             os.remove(ruta(salida, n, ARCHIVO["ev"]))
 
+    utiles = paginas_utiles(cfg, incisos)
+    if cfg.get("paginas") and utiles is None:
+        print("⚠️  config.json → \"paginas\" no tiene todas las preguntas pedidas: se enviarán TODAS las páginas.")
+    elif utiles:
+        print(f"📄 Solo se envían las páginas {_texto_rango(utiles)} (preguntas pedidas + hoja extra).")
     print(f"🤖 IA: {proveedor} | Incisos: {', '.join(incisos)} | Pruebas: {len(numeros)}"
           + (" | solo evaluación" if args.solo_evaluar else ""))
     if proveedor == "claude":

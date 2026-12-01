@@ -7,7 +7,7 @@ from difflib import SequenceMatcher
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ALERTAS = {
-    "NO_ENCONTRADA": "No se encontró la respuesta (revisa también la carpeta posibles_vacias)",
+    "NO_ENCONTRADA": "No se encontró la respuesta en las páginas enviadas (revisa la prueba completa en eMarking y la carpeta posibles_vacias)",
     "EN_BLANCO": "Respuesta en blanco",
     "ILEGIBLE": "Hay partes ilegibles",
     "LECTURAS_DIFIEREN": "Las dos lecturas del manuscrito no coinciden",
@@ -28,6 +28,34 @@ def cargar_json(ruta):
 
 def config():
     return cargar_json(os.path.join(RAIZ, "config.json"))
+
+
+def _rango(texto):
+    """'6-9' → {6,7,8,9} ; '12' → {12} ; '6-9, 21' → {6,7,8,9,21}."""
+    salida = set()
+    for parte in str(texto).replace(" ", "").split(","):
+        if not parte:
+            continue
+        a, _, b = parte.partition("-")
+        salida.update(range(int(a), int(b or a) + 1))
+    return salida
+
+
+def paginas_utiles(cfg, incisos):
+    """Páginas a enviar según config.json → "paginas" (ej. {"3": "10-13", "4": "14-17", "extra": "21-24"}).
+    Una clave puede ser una pregunta ("3" = 3a, 3b, ...) o un inciso ("3a"). Siempre suma "extra".
+    Devuelve None (= todas las páginas) si no está configurado o falta alguna de las preguntas pedidas."""
+    tabla = {str(k).strip().lower(): v for k, v in (cfg.get("paginas") or {}).items() if not str(k).startswith("_")}
+    if not tabla:
+        return None
+    pags = set()
+    for inciso in incisos:
+        i = inciso.lower()
+        clave = i if i in tabla else re.match(r"\d+", i).group(0) if re.match(r"\d+", i) else None
+        if clave not in tabla:
+            return None
+        pags |= _rango(tabla[clave])
+    return pags | _rango(tabla.get("extra", ""))
 
 
 def _norm(texto):
