@@ -1,0 +1,254 @@
+{
+  "nombre": "MAT-109 Álgebra — Prueba 3 (2026-2)",
+  "notas_generales": "Vectores en R3, rectas y planos, números complejos. Se aceptan procedimientos distintos a la pauta si son matemáticamente correctos. Ecuaciones de planos equivalentes (múltiplos) y vectores directores equivalentes (múltiplos no nulos) son correctos.",
+  "incisos": {
+    "1a": {
+      "criterio_emarking": "Pregunta 1a",
+      "enunciado": "Sean u=(2,-1,0), v=(1,2,0), w=(0,0,1). Calcule 2u-3v+w y su norma. Determine si u y v son ortogonales.",
+      "solucion": "2u-3v+w = (4,-2,0)-(3,6,0)+(0,0,1) = (1,-8,1). Norma = sqrt(1+64+1) = sqrt(66). u·v = 2-2+0 = 0, por lo tanto u y v son ortogonales.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Calcula correctamente la combinación lineal 2u-3v+w."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Calcula correctamente la norma del vector obtenido."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Calcula el producto punto y concluye correctamente la ortogonalidad."
+        }
+      ],
+      "respuestas_equivalentes": "sqrt(66) puede aparecer como aproximación decimal (~8,12). Si hace la combinación lineal y el producto punto con la conclusión correcta pero NO calcula la norma (o la calcula mal), asigna el nivel 6 con descuento -1 o -2 por la norma, explicándolo."
+    },
+    "1b": {
+      "criterio_emarking": "Pregunta 1b",
+      "enunciado": "Con u y v de la parte anterior, calcule la proyección ortogonal de u sobre v.",
+      "solucion": "proy_v(u) = (u·v / ||v||^2) v. u·v = 0, ||v||^2 = 5. proy_v(u) = (0/5)(1,2,0) = (0,0,0): como u es ortogonal a v, la proyección es el vector nulo.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Plantea correctamente la fórmula de la proyección ortogonal."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Calcula el producto punto y la norma al cuadrado de v."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Obtiene el vector proyección nulo y concluye correctamente."
+        }
+      ],
+      "respuestas_equivalentes": "Como u·v = 0 (calculado aquí o en 1a), no es necesario calcular ||v||^2 explícitamente: si concluye que la proyección es nula por ser ortogonales, cumple los niveles 4 y 6. Escribir 0 en vez de (0,0,0) es correcto."
+    },
+    "2a": {
+      "criterio_emarking": "Pregunta 2a",
+      "enunciado": "Dados A(1,0,0), B(2,1,0), C(1,1,1), D(0,0,0). Encuentre las ecuaciones vectorial y paramétricas de la recta que pasa por A y B. Usando producto cruz, determine la ecuación general del plano π que pasa por A, B y C.",
+      "solucion": "AB = (1,1,0). Recta: (x,y,z) = (1,0,0) + t(1,1,0); paramétricas x=1+t, y=t, z=0. AC = (0,1,1). n = AB x AC = (1,-1,1). Plano: 1(x-1) - 1(y-0) + 1(z-0) = 0, es decir x - y + z = 1.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Obtiene el vector director AB y escribe correctamente la ecuación vectorial o paramétrica de AB."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Calcula correctamente el producto cruz para obtener un vector normal al plano."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Escribe correctamente la ecuación general del plano π."
+        }
+      ],
+      "respuestas_equivalentes": "La recta puede usar B como punto o un múltiplo de (1,1,0). El normal puede ser cualquier múltiplo no nulo de (1,-1,1) (por ejemplo AC x AB = (-1,1,-1)). Cualquier múltiplo de x - y + z = 1 es el mismo plano. Para el nivel 2 basta UNA de las dos formas (vectorial o paramétrica). Omitir '(x,y,z) =' o '= 0' no es error."
+    },
+    "2b": {
+      "criterio_emarking": "Pregunta 2b",
+      "enunciado": "Calcule la distancia del punto D al plano π y la distancia del punto D a la recta AB.",
+      "solucion": "d(D,π) = |0-0+0-1| / sqrt(3) = 1/sqrt(3) = sqrt(3)/3. Para la recta: AD = (-1,0,0), d = (1,1,0), AD x d = (0,0,-1), ||AD x d|| = 1, ||d|| = sqrt(2). d(D,AB) = 1/sqrt(2) = sqrt(2)/2.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 1,
+          "descriptor": "Aplica correctamente la fórmula de distancia de un punto a un plano."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Obtiene correctamente la distancia del punto D al plano π."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Aplica correctamente la fórmula de distancia de un punto a una recta usando producto cruz."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Obtiene correctamente la distancia del punto D a la recta AB."
+        }
+      ],
+      "respuestas_equivalentes": "1/sqrt(3) = sqrt(3)/3 ≈ 0,577; 1/sqrt(2) = sqrt(2)/2 ≈ 0,707. Si el plano de 2a quedó mal, evaluar si el procedimiento es correcto con el plano que obtuvo el alumno (error de arrastre) y señalarlo."
+    },
+    "3a": {
+      "criterio_emarking": "Pregunta 3a",
+      "enunciado": "Determine la posición relativa y la distancia entre las rectas L1: (x,y,z) = (1,1,1) + t(1,-1,3/2) y L2: (x,y,z) = (1,2,-1) + s(-4,4,-6).",
+      "solucion": "d1 = (1,-1,3/2), d2 = (-4,4,-6) = -4 d1, por lo tanto paralelas. P1 = (1,1,1), P2 = (1,2,-1), P1P2 = (0,1,-2) no es múltiplo de d1, por lo tanto paralelas no coincidentes. d(L1,L2) = ||P1P2 x d1|| / ||d1||. P1P2 x d1 = (-1/2,-2,-1), norma sqrt(21)/2. ||d1|| = sqrt(17)/2. d = sqrt(21)/sqrt(17) = sqrt(21/17).",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 1,
+          "descriptor": "Identifica que los vectores directores son paralelos."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Concluye correctamente que las rectas son paralelas no coincidentes."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Plantea correctamente la fórmula de distancia entre rectas paralelas."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Calcula correctamente la distancia entre las rectas."
+        }
+      ],
+      "respuestas_equivalentes": "sqrt(21/17) ≈ 1,111. Puede usar d2 en vez de d1 en la fórmula (da el mismo resultado). Puede usar otro método correcto (por ejemplo, punto de L1 y proyección ortogonal)."
+    },
+    "3b": {
+      "criterio_emarking": "Pregunta 3b",
+      "enunciado": "Dados el plano π: y + z = 3 y la recta L: (x,y,z) = (0,0,1) + t(0,1,1), halle el punto de intersección entre L y π.",
+      "solucion": "x=0, y=t, z=1+t. Sustituyendo: t + (1+t) = 3, entonces 2t = 2, t = 1. Punto: (0,1,2).",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Sustituye correctamente las ecuaciones paramétricas de L en la ecuación del plano."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Resuelve correctamente el valor del parámetro t."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Obtiene correctamente el punto de intersección."
+        }
+      ],
+      "respuestas_equivalentes": "Método alternativo válido: encontrar el valor de t (o el punto) por inspección/tanteo y VERIFICAR explícitamente que el punto cumple la ecuación de la recta y la del plano. Si la verificación está escrita y es correcta, cuenta todos los niveles y marca \"metodo_distinto\": true (y \"solo_resultado\": false). Si da el punto sin ninguna verificación ni cálculo, es solo resultado."
+    },
+    "4a": {
+      "criterio_emarking": "Pregunta 4a",
+      "enunciado": "La recta L: (x,y,z) = (1,0,2) + t(1,1,0) está contenida en un plano π. Si el punto P(2,1,3) no pertenece a L, determine la ecuación general del plano π que contiene a P.",
+      "solucion": "A = (1,0,2), d = (1,1,0). AP = (1,1,1). n = d x AP = (1,-1,0). Plano: 1(x-1) - 1(y-0) + 0(z-2) = 0, es decir x - y = 1.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Identifica un punto y un vector director de la recta L, y calcula un vector desde L hasta P."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Calcula correctamente un vector normal al plano usando producto cruz."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Escribe correctamente la ecuación general del plano π."
+        }
+      ],
+      "respuestas_equivalentes": "El normal puede ser cualquier múltiplo no nulo de (1,-1,0). Cualquier múltiplo de x - y = 1 es el mismo plano (por ejemplo -x + y + 1 = 0)."
+    },
+    "4b": {
+      "criterio_emarking": "Pregunta 4b",
+      "enunciado": "Dado el plano π: 2x - y + 3z = 6, encuentre la ecuación vectorial y paramétricas de una recta L que sea paralela a π y que pase por el punto Q(1,-1,2).",
+      "solucion": "n = (2,-1,3). La recta es paralela al plano si su director d cumple d·n = 0. Por ejemplo d = (1,2,0). L: (x,y,z) = (1,-1,2) + t(1,2,0); x = 1+t, y = -1+2t, z = 2.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Reconoce que el vector director de la recta debe ser ortogonal al vector normal del plano."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Elige correctamente un vector director no nulo paralelo al plano."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Escribe correctamente la ecuación vectorial y las ecuaciones paramétricas de la recta."
+        }
+      ],
+      "respuestas_equivalentes": "Hay infinitas respuestas correctas: cualquier d no nulo con 2*d1 - d2 + 3*d3 = 0 sirve (por ejemplo (3,0,-2), (0,3,1), (1,2,0)). Verificar calculando d·n = 0 y que la recta pase por Q; NO comparar con (1,2,0)."
+    },
+    "5a": {
+      "criterio_emarking": "Pregunta 5a",
+      "enunciado": "Usando forma polar y el Teorema de Moivre, calcule (1+i)^16. Exprese el resultado final en forma cartesiana.",
+      "solucion": "1+i = sqrt(2)(cos(π/4) + i sen(π/4)). (1+i)^16 = (sqrt(2))^16 (cos(4π) + i sen(4π)) = 256(1 + 0i) = 256.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Expresa correctamente 1+i en forma polar."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Aplica correctamente el Teorema de Moivre."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Obtiene correctamente el resultado final en forma cartesiana."
+        }
+      ],
+      "respuestas_equivalentes": "Puede usar notación exponencial sqrt(2) e^{iπ/4} o grados. El nivel 4 ('aplica Moivre') se cumple si calcula (sqrt(2))^16 = 256 y el argumento 16·θ (4π o 720°), aunque después evalúe mal el coseno/seno; ese error afecta solo el nivel 6. Resultado final 256 o 256 + 0i."
+    },
+    "5b": {
+      "criterio_emarking": "Pregunta 5b",
+      "enunciado": "Resuelva la ecuación z^4 + 16 = 0 y represente sus soluciones en el plano complejo.",
+      "solucion": "z^4 = -16 = 16 e^{i(π+2kπ)}. z_k = 2 e^{i(π/4 + kπ/2)}, k = 0,1,2,3: sqrt(2)+i sqrt(2), -sqrt(2)+i sqrt(2), -sqrt(2)-i sqrt(2), sqrt(2)-i sqrt(2). Gráfico: cuatro puntos en la circunferencia de radio 2, a 45°, 135°, 225° y 315°.",
+      "niveles": [
+        {
+          "puntaje": 0,
+          "descriptor": "No ingresa al problema."
+        },
+        {
+          "puntaje": 2,
+          "descriptor": "Plantea correctamente la ecuación z^4 = -16 y la forma polar de -16."
+        },
+        {
+          "puntaje": 4,
+          "descriptor": "Calcula correctamente el módulo y los argumentos de las raíces cuartas."
+        },
+        {
+          "puntaje": 6,
+          "descriptor": "Enumera correctamente las cuatro soluciones y las representa en el plano complejo."
+        }
+      ],
+      "respuestas_equivalentes": "Los argumentos pueden darse en grados. El gráfico no se puede transcribir: la transcripción debe indicar si existe un dibujo y qué se ve; si hay dibujo, marcar para revisión humana."
+    }
+  }
+}

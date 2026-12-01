@@ -1,7 +1,15 @@
+# Secretos: NUNCA subir a GitHub
+claves.json
+# Datos de alumnos: NUNCA subir a GitHub
+pruebas/*
+!pruebas/.gitkeep
+resultados/*
+!resultados/.gitkeep
+revision*.xlsx
+log_subida_*.csv
+calibracion.csv
 __pycache__/
 *.pyc
-.env
-*.jpg
-*.png
-!btn_guardar_azul.png
-resultados/
+filtro.csv
+filtro_revision.pdf
+costos.csv
