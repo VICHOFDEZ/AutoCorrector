@@ -79,7 +79,8 @@ def hoja_revision(wb, filas):
         puntaje_ia = formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else ""
         anexar(ws, [r["prueba"], r["inciso"], r["estado"], "\n".join(ALERTAS[a] for a in r["alertas"]),
                    puntaje_ia, r["comentario"], ", ".join(map(str, r["paginas"])), r["transcripcion"],
-                   puntaje_ia, r["comentario"], "SI" if r["estado"] == "OK" else "NO"])
+                   "" if "ILEGIBLE" in r["alertas"] else puntaje_ia,  # ilegible: nunca se precarga nota
+                   r["comentario"], "SI" if r["estado"] == "OK" else "NO"])
         fila = ws.max_row
         ws.cell(fila, 1).hyperlink = f"{BASE}/mod/emarking/marking/index.php?id={r['prueba']}"
         ws.cell(fila, 1).font = Font(color="0563C1", underline="single")

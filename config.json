@@ -13,10 +13,9 @@
     "5b"
   ],
   "ia": {
-    "proveedor": "gemini",
+    "proveedor": "claude",
     "modelos": {
-      "gemini": "gemini-3.5-flash",
-      "claude": "claude-sonnet-5-5"
+      "gemini": "gemini-3.5-flash"
     },
     "doble_lectura": true,
     "regla_niveles": "mas_alto",
@@ -24,7 +23,21 @@
     "saltar_paginas": [
       1
     ],
-    "lado_max_imagen": 1600
+    "lado_max_imagen": 1700,
+    "claude": {
+      "lectura": {
+        "modelo": "claude-opus-5-5",
+        "esfuerzo": "medium"
+      },
+      "control": {
+        "modelo": "claude-sonnet-5-5",
+        "esfuerzo": "medium"
+      },
+      "evaluacion": {
+        "modelo": "claude-opus-5-5",
+        "esfuerzo": "medium"
+      }
+    }
   },
   "emarking": {
     "url_lista": "PEGA_AQUI_LA_URL_DE_LA_PAGINA_CON_LA_LISTA_DE_PRUEBAS"
