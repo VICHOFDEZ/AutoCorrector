@@ -26,17 +26,22 @@
     "lado_max_imagen": 1700,
     "claude": {
       "lectura": {
-        "modelo": "claude-opus-5-5",
+        "modelo": "claude-sonnet-5-5",
         "esfuerzo": "medium"
       },
       "control": {
-        "modelo": "claude-sonnet-5-5",
+        "modelo": "claude-haiku-5-5",
+        "esfuerzo": "medium"
+      },
+      "arbitro": {
+        "modelo": "claude-opus-5-5",
         "esfuerzo": "medium"
       },
       "evaluacion": {
         "modelo": "claude-opus-5-5",
         "esfuerzo": "medium"
-      }
+      },
+      "umbral_coincidencia": 0.85
     }
   },
   "emarking": {

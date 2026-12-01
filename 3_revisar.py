@@ -45,16 +45,23 @@ def resultados(carpeta, pauta, revisar_en_blanco, regla_niveles):
     filas = []
     for d in sorted((d for d in os.listdir(carpeta) if d.isdigit()), key=int):
         base = os.path.join(carpeta, d)
-        l1, l2, ev = (leer(os.path.join(base, f)) for f in ("lectura1.json", "lectura2.json", "evaluacion.json"))
-        if not l1:
+        l1, l2, ev, final = (leer(os.path.join(base, f)) for f in
+                             ("lectura1.json", "lectura2.json", "evaluacion.json", "lectura_final.json"))
+        principal = final or l1
+        if not principal:
             continue
         for inciso in pauta["incisos"]:
-            if inciso not in l1.get("respuestas", {}):
+            if inciso not in principal.get("respuestas", {}):
                 continue
-            r = decidir(inciso, pauta["incisos"][inciso], l1["respuestas"][inciso],
-                        (l2 or {}).get("respuestas", {}).get(inciso) if l2 else None,
+            lectura = principal["respuestas"][inciso]
+            if final:   # cascada: compara la lectura elegida con la que corresponde (control o árbitro)
+                control = lectura.get("control")
+            else:
+                control = (l2 or {}).get("respuestas", {}).get(inciso) if l2 else None
+            r = decidir(inciso, pauta["incisos"][inciso], lectura, control,
                         (ev or {}).get(inciso), revisar_en_blanco, regla_niveles)
             r["prueba"] = int(d)
+            r["fuente"] = lectura.get("fuente", "")
             filas.append(r)
     return filas
 

@@ -2,21 +2,23 @@
 PASO 2 — Corregir con IA por API.
 
 CLAUDE (recomendado) — en lote, 50% más barato:
-    python 2_corregir.py --ia claude             → envía lo pendiente o revisa cómo va (córrelo de nuevo cuando quieras)
-    python 2_corregir.py --ia claude --esperar   → envía y se queda esperando hasta terminar todo (deja el PC prendido)
-    python 2_corregir.py --ia claude --rapido    → sin lote: ~20-30 min para todo el curso, cuesta el doble
+    python 2_corregir.py                 → envía lo pendiente o revisa cómo va (córrelo de nuevo cuando quieras)
+    python 2_corregir.py --esperar       → envía y se queda esperando hasta terminar todo (deja el PC prendido)
+    python 2_corregir.py --rapido        → sin lote: ~20-30 min para todo el curso, cuesta el doble
 GEMINI (directo, una prueba a la vez):
     python 2_corregir.py --ia gemini
 
 Otras opciones:  351428 351429 (solo esas pruebas) · --incisos 3a,3b ("todos" = todos) · --rehacer (borra y vuelve a corregir)
-                 --solo-evaluar (rehace SOLO la evaluación, reusando las lecturas: sirve para calibrar reglas barato)
+                 --solo-evaluar (rehace SOLO la evaluación, reusando las lecturas: sirve para calibrar barato)
 
-Qué hace, por prueba (las páginas apartadas por 1b_filtrar.py y la portada NO se envían):
-  A) Lectura 1 (Claude Opus, esfuerzo medio): transcribe el manuscrito SIN ver la pauta.
-  B) Lectura 2 de control (Claude Sonnet): otra transcripción independiente; si no coinciden → REVISAR.
-  C) Evaluación (Claude Opus): compara SOLO el texto transcrito con la pauta; dice qué niveles cumple y con qué evidencia.
-Con Claude en lote, A y B van en un primer lote y C en un segundo lote (automático).
-Todo queda en resultados/<ia>/<prueba>/ y el costo de cada paso en costos.csv. El puntaje lo calcula 3_revisar.py.
+Qué hace con Claude, por prueba (la portada y las páginas apartadas por 1b_filtrar.py NO se envían):
+  1) Lectura principal (Sonnet) y lectura de control (Haiku): transcriben el manuscrito SIN ver la pauta.
+  2) Árbitro (Opus): SOLO para las preguntas donde las dos lecturas no coinciden o hay [ilegible],
+     Opus relee SOLO las páginas de esas preguntas. Si Opus coincide con Sonnet → se usa Sonnet;
+     si Sonnet no pudo leer y Opus sí → se usa Opus (y se compara con Haiku); si no coinciden → REVISAR.
+  3) Evaluación (Opus): compara SOLO el texto transcrito con la pauta.
+Los pasos van en lotes sucesivos (automático). Todo queda en resultados/<ia>/<prueba>/ y el costo en costos.csv.
+Los modelos se eligen en config.json → ia → claude.
 """
 import argparse
 import json
@@ -26,13 +28,16 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from comun.ia import IA, cuerpo_claude, extraer_json, imagen_b64, texto_de_mensaje
-from comun.reglas import RAIZ, cargar_json, config
+from comun.reglas import RAIZ, cargar_json, config, similitud
 
 CLAUDE_POR_DEFECTO = {
-    "lectura": {"modelo": "claude-opus-5-5", "esfuerzo": "medium"},
-    "control": {"modelo": "claude-sonnet-5-5", "esfuerzo": "medium"},
+    "lectura": {"modelo": "claude-sonnet-5-5", "esfuerzo": "medium"},
+    "control": {"modelo": "claude-haiku-5-5", "esfuerzo": "medium"},
+    "arbitro": {"modelo": "claude-opus-5-5", "esfuerzo": "medium"},
     "evaluacion": {"modelo": "claude-opus-5-5", "esfuerzo": "medium"},
+    "umbral_coincidencia": 0.85,
 }
+ARCHIVO = {"l1": "lectura1.json", "l2": "lectura2.json", "l3": "lectura_arbitro.json", "ev": "evaluacion.json"}
 
 
 # --------------------------------------------------------------------------- utilidades
@@ -42,10 +47,23 @@ def leer_prompt(nombre):
         return f.read()
 
 
-def guardar(ruta, datos):
-    os.makedirs(os.path.dirname(ruta), exist_ok=True)
-    with open(ruta, "w", encoding="utf-8") as f:
+def guardar(ruta_archivo, datos):
+    os.makedirs(os.path.dirname(ruta_archivo), exist_ok=True)
+    with open(ruta_archivo, "w", encoding="utf-8") as f:
         json.dump(datos, f, ensure_ascii=False, indent=1)
+
+
+def ruta(salida, numero, archivo):
+    return os.path.join(salida, str(numero), archivo)
+
+
+def existe(salida, n, paso):
+    return os.path.exists(ruta(salida, n, ARCHIVO.get(paso, paso)))
+
+
+def leer(salida, n, paso):
+    p = ruta(salida, n, ARCHIVO.get(paso, paso))
+    return cargar_json(p) if os.path.exists(p) else None
 
 
 def bloques_pauta(pauta, incisos):
@@ -59,35 +77,119 @@ def bloques_pauta(pauta, incisos):
     return "\n\n".join(partes)
 
 
-def paginas_de(numero, cfg):
-    """Páginas que SÍ se envían: las que están en la carpeta (no las de posibles_vacias) menos saltar_paginas."""
+def paginas_de(numero, cfg, solo=None):
+    """Páginas que SÍ se envían: las de la carpeta (no las de posibles_vacias) menos saltar_paginas.
+    Con `solo`, únicamente esos números de página."""
     carpeta = os.path.join(RAIZ, "pruebas", str(numero))
     saltar = set(cfg["ia"].get("saltar_paginas", [1]))
     pags = sorted(f for f in os.listdir(carpeta) if f.startswith("pag_") and f.endswith(".jpg"))
-    return [(int(f[4:6]), os.path.join(carpeta, f)) for f in pags if int(f[4:6]) not in saltar]
+    pags = [(int(f[4:6]), os.path.join(carpeta, f)) for f in pags if int(f[4:6]) not in saltar]
+    if solo:
+        pags = [p for p in pags if p[0] in solo] or pags
+    return pags
 
 
-def entrada_lectura(numero, cfg, incisos):
-    pags = paginas_de(numero, cfg)
+def entrada_lectura(numero, cfg, incisos, solo_paginas=None):
+    pags = paginas_de(numero, cfg, solo_paginas)
     texto = "\n".join(f"Imagen {k}: Página {num}" for k, (num, _) in enumerate(pags, 1))
-    imgs = [imagen_b64(r, cfg["ia"].get("lado_max_imagen", 1600)) for _, r in pags]
+    imgs = [imagen_b64(r, cfg["ia"].get("lado_max_imagen", 1700)) for _, r in pags]
     sistema = leer_prompt("transcribir.md").format(incisos=", ".join(incisos))
     return sistema, texto, imgs
 
 
-def entrada_evaluacion(lectura1, pauta, incisos):
+def entrada_evaluacion(lectura, pauta, incisos):
     """None si no hay nada que evaluar."""
-    respondidas = [i for i in incisos if (lectura1.get("respuestas", {}).get(i) or {}).get("estado") == "respondida"]
+    respondidas = [i for i in incisos if (lectura.get("respuestas", {}).get(i) or {}).get("estado") == "respondida"]
     if not respondidas:
         return None
-    texto = "\n\n".join(f"### Inciso {i} — transcripción del estudiante\n{lectura1['respuestas'][i]['transcripcion']}"
+    texto = "\n\n".join(f"### Inciso {i} — transcripción del estudiante\n{lectura['respuestas'][i]['transcripcion']}"
                         for i in respondidas)
     sistema = leer_prompt("evaluar.md").format(curso=pauta["nombre"], bloques=bloques_pauta(pauta, respondidas))
     return sistema, texto
 
 
-def ruta(salida, numero, archivo):
-    return os.path.join(salida, str(numero), archivo)
+# --------------------------------------------------------------------------- cascada de lecturas
+
+def _r(lectura, inciso):
+    return ((lectura or {}).get("respuestas") or {}).get(inciso) or {}
+
+
+def _ilegible(r):
+    return (r.get("partes_ilegibles") or 0) > 0 or "[ilegible]" in (r.get("transcripcion") or "")
+
+
+def _coinciden(a, b, umbral):
+    if a.get("estado") != b.get("estado"):
+        return False
+    if a.get("estado") != "respondida":
+        return True
+    return similitud(a.get("transcripcion", ""), b.get("transcripcion", "")) >= umbral
+
+
+def dudosos(l1, l2, incisos, umbral):
+    """Incisos que necesitan árbitro: lecturas distintas o con partes ilegibles."""
+    salida = []
+    for i in incisos:
+        r1, r2 = _r(l1, i), _r(l2, i)
+        if _ilegible(r1) or (l2 is not None and not _coinciden(r1, r2, umbral)):
+            salida.append(i)
+    return salida
+
+
+def paginas_de_incisos(lecturas, incisos):
+    pags = set()
+    for lec in lecturas:
+        for i in incisos:
+            pags.update(int(p) for p in _r(lec, i).get("paginas", []) if str(p).isdigit())
+    return pags
+
+
+def armar_lectura_final(l1, l2, l3, incisos, umbral):
+    """Elige, por inciso, qué transcripción se evalúa y contra cuál se compara (para la alerta de lecturas)."""
+    final = {"respuestas": {}}
+    for i in incisos:
+        r1, r2, r3 = _r(l1, i), _r(l2, i), _r(l3, i)
+        if r3 and _ilegible(r1) and not _ilegible(r3):
+            elegida, fuente, control, fuente_c = r3, "árbitro", r2, "control"   # Opus leyó lo que Sonnet no pudo
+        elif r3:
+            elegida, fuente, control, fuente_c = r1, "principal", r3, "árbitro"  # Opus arbitra a Sonnet
+        else:
+            elegida, fuente, control, fuente_c = r1, "principal", (r2 if l2 is not None else None), "control"
+        entrada = dict(elegida)
+        entrada["fuente"] = fuente
+        if control:
+            entrada["control"] = {"fuente": fuente_c, "estado": control.get("estado"),
+                                  "transcripcion": control.get("transcripcion", "")}
+        final["respuestas"][i] = entrada
+    return final
+
+
+def siguiente_paso(n, cfg, cc, pauta, incisos, salida, doble, solo_evaluar):
+    """Lo que falta para la prueba n: devuelve [(custom_id, modelo_cfg, sistema, texto, imagenes)].
+    Los pasos locales (armar lectura final, evaluación vacía) los hace aquí mismo."""
+    umbral = cc.get("umbral_coincidencia", 0.85)
+    if not solo_evaluar:
+        faltan = [p for p in ("l1", "l2") if not existe(salida, n, p) and (p == "l1" or doble)]
+        if faltan:
+            sistema, texto, imgs = entrada_lectura(n, cfg, incisos)
+            return [(f"{n}__{p}", cc["lectura" if p == "l1" else "control"], sistema, texto, imgs) for p in faltan]
+        if not existe(salida, n, "lectura_final.json"):
+            l1, l2, l3 = leer(salida, n, "l1"), (leer(salida, n, "l2") if doble else None), leer(salida, n, "l3")
+            duda = dudosos(l1, l2, incisos, umbral)
+            if duda and l3 is None and cc.get("arbitro"):
+                sistema, texto, imgs = entrada_lectura(n, cfg, duda, paginas_de_incisos([l1, l2], duda))
+                return [(f"{n}__l3", cc["arbitro"], sistema, texto, imgs)]
+            guardar(ruta(salida, n, "lectura_final.json"), armar_lectura_final(l1, l2, l3, incisos, umbral))
+    if not existe(salida, n, "ev"):
+        lectura = leer(salida, n, "lectura_final.json") or leer(salida, n, "l1")
+        if lectura is None:
+            return []
+        ent = entrada_evaluacion(lectura, pauta, incisos)
+        if ent is None:
+            guardar(ruta(salida, n, "ev"), {})
+            return []
+        return [(f"{n}__ev", cc["evaluacion"], ent[0], ent[1], ())]
+    return []
 
 
 # --------------------------------------------------------------------------- Claude en lote
@@ -98,19 +200,19 @@ def claude_lote(numeros, cfg, pauta, incisos, salida, esperar, solo_evaluar):
     doble = cfg["ia"].get("doble_lectura", True)
     api = Lotes()
     ruta_estado = os.path.join(salida, "_lotes_en_curso.json")
+    nombres = {"l1": "lectura principal", "l2": "lectura de control", "l3": "árbitro (Opus)", "ev": "evaluación"}
 
     while True:
         # 1) ¿Hay lotes enviados? → revisar / descargar
         if os.path.exists(ruta_estado):
             estado = cargar_json(ruta_estado)
             infos = [api.estado(i) for i in estado["ids"]]
-            pendientes = [x for x in infos if x.get("processing_status") != "ended"]
-            if pendientes:
+            if any(x.get("processing_status") != "ended" for x in infos):
                 c = {"processing": 0, "succeeded": 0, "errored": 0}
                 for x in infos:
                     for k in c:
                         c[k] += x.get("request_counts", {}).get(k, 0)
-                print(f"⏳ Lote de {estado['fase']} en proceso: {c['succeeded']} listas, {c['processing']} procesando, "
+                print(f"⏳ Lote en proceso ({estado['resumen']}): {c['succeeded']} listas, {c['processing']} procesando, "
                       f"{c['errored']} con error. (Normalmente < 1 hora.)")
                 if not esperar:
                     print("   Vuelve a correr este mismo comando más tarde para descargar los resultados.")
@@ -123,106 +225,96 @@ def claude_lote(numeros, cfg, pauta, incisos, salida, esperar, solo_evaluar):
                     numero, paso = cid.split("__")
                     if tipo != "succeeded":
                         fallas += 1
-                        print(f"   ❌ {numero} {paso}: {tipo} {str(msg)[:120]}")
+                        print(f"   ❌ {numero} {nombres[paso]}: {tipo} {str(msg)[:120]}")
                         continue
                     u = msg.get("usage", {})
                     filas_costo.append((numero, paso, msg.get("model", ""), u.get("input_tokens", 0),
                                         u.get("output_tokens", 0), True))
                     try:
-                        datos = extraer_json(texto_de_mensaje(msg))
+                        guardar(ruta(salida, numero, ARCHIVO[paso]), extraer_json(texto_de_mensaje(msg)))
                     except ValueError as e:
                         fallas += 1
-                        print(f"   ❌ {numero} {paso}: respuesta no es JSON ({e})")
-                        continue
-                    archivo = {"l1": "lectura1.json", "l2": "lectura2.json", "ev": "evaluacion.json"}[paso]
-                    guardar(ruta(salida, numero, archivo), datos)
+                        print(f"   ❌ {numero} {nombres[paso]}: respuesta no es JSON ({e})")
             gasto = registrar_costos(RAIZ, filas_costo)
             os.remove(ruta_estado)
-            print(f"✅ Lote de {estado['fase']} descargado. Costo de este lote: US${gasto:.2f}"
-                  + (f" · {fallas} solicitudes fallaron (se reintentan en la próxima corrida)" if fallas else ""))
+            print(f"✅ Lote descargado ({estado['resumen']}). Costo: US${gasto:.2f}"
+                  + (f" · {fallas} solicitudes fallaron (se reintentan solas)" if fallas else ""))
 
-        # 2) ¿Qué falta? Primero lecturas, después evaluaciones
-        solicitudes, fase = [], None
-        if not solo_evaluar:
-            for n in numeros:
-                faltan = []
-                if not os.path.exists(ruta(salida, n, "lectura1.json")):
-                    faltan.append(("l1", cc["lectura"]))
-                if doble and not os.path.exists(ruta(salida, n, "lectura2.json")):
-                    faltan.append(("l2", cc["control"]))
-                if faltan:
-                    sistema, texto, imgs = entrada_lectura(n, cfg, incisos)
-                    for paso, m in faltan:
-                        solicitudes.append((f"{n}__{paso}", cuerpo_claude(m["modelo"], sistema, texto, imgs, m.get("esfuerzo"))))
-            fase = "lectura" if solicitudes else None
+        # 2) ¿Qué falta en cada prueba?
+        solicitudes, conteo = [], {}
+        for n in numeros:
+            for cid, m, sistema, texto, imgs in siguiente_paso(n, cfg, cc, pauta, incisos, salida, doble, solo_evaluar):
+                solicitudes.append((cid, cuerpo_claude(m["modelo"], sistema, texto, imgs, m.get("esfuerzo"))))
+                paso = cid.split("__")[1]
+                conteo[paso] = conteo.get(paso, 0) + 1
         if not solicitudes:
-            for n in numeros:
-                if not os.path.exists(ruta(salida, n, "lectura1.json")) or os.path.exists(ruta(salida, n, "evaluacion.json")):
-                    continue
-                ent = entrada_evaluacion(cargar_json(ruta(salida, n, "lectura1.json")), pauta, incisos)
-                if ent is None:
-                    guardar(ruta(salida, n, "evaluacion.json"), {})
-                    continue
-                m = cc["evaluacion"]
-                solicitudes.append((f"{n}__ev", cuerpo_claude(m["modelo"], ent[0], ent[1], (), m.get("esfuerzo"))))
-            fase = "evaluación" if solicitudes else None
-
-        if not solicitudes:
-            print("🎉 Todo corregido. Ahora corre: python 3_revisar.py --ia claude   (el gasto total está en costos.csv)")
+            print("🎉 Todo corregido. Ahora corre: python 3_revisar.py   (el gasto total está en costos.csv)")
             return
-
+        resumen = ", ".join(f"{v} {nombres[k]}" for k, v in conteo.items())
         ids = api.enviar(solicitudes)
-        guardar(ruta_estado, {"fase": fase, "ids": ids, "enviado": time.strftime("%Y-%m-%d %H:%M")})
-        print(f"📤 Enviado lote de {fase}: {len(solicitudes)} solicitudes en {len(ids)} lote(s).")
+        guardar(ruta_estado, {"resumen": resumen, "ids": ids, "enviado": time.strftime("%Y-%m-%d %H:%M")})
+        print(f"📤 Enviado: {resumen} ({len(ids)} lote(s)).")
         if not esperar:
             print("   Normalmente termina en menos de 1 hora (máximo 24 h). Vuelve a correr este comando para continuar.")
             return
         time.sleep(60)
 
 
-# --------------------------------------------------------------------------- directo (Gemini, o Claude --rapido)
+# --------------------------------------------------------------------------- directo (Claude --rapido, o Gemini)
 
-def una_prueba(n, ia_l1, ia_l2, ia_ev, cfg, pauta, incisos, salida, solo_evaluar):
-    if not solo_evaluar:
-        if not os.path.exists(ruta(salida, n, "lectura1.json")) or (ia_l2 and not os.path.exists(ruta(salida, n, "lectura2.json"))):
-            sistema, texto, imgs = entrada_lectura(n, cfg, incisos)
-            if not os.path.exists(ruta(salida, n, "lectura1.json")):
-                guardar(ruta(salida, n, "lectura1.json"), ia_l1.preguntar(sistema, texto, imgs))
-            if ia_l2 and not os.path.exists(ruta(salida, n, "lectura2.json")):
-                guardar(ruta(salida, n, "lectura2.json"), ia_l2.preguntar(sistema, texto, imgs))
-    if os.path.exists(ruta(salida, n, "lectura1.json")) and not os.path.exists(ruta(salida, n, "evaluacion.json")):
-        ent = entrada_evaluacion(cargar_json(ruta(salida, n, "lectura1.json")), pauta, incisos)
-        guardar(ruta(salida, n, "evaluacion.json"), ia_ev.preguntar(*ent) if ent else {})
-
-
-def directo(numeros, cfg, pauta, incisos, salida, proveedor, solo_evaluar):
+def claude_directo(numeros, cfg, pauta, incisos, salida, solo_evaluar):
+    from comun.lotes import registrar_costos
+    cc = {**CLAUDE_POR_DEFECTO, **cfg["ia"].get("claude", {})}
     doble = cfg["ia"].get("doble_lectura", True)
-    if proveedor == "claude":
-        cc = {**CLAUDE_POR_DEFECTO, **cfg["ia"].get("claude", {})}
-        ia_l1 = IA("claude", cc["lectura"]["modelo"], esfuerzo=cc["lectura"].get("esfuerzo"))
-        ia_l2 = IA("claude", cc["control"]["modelo"], esfuerzo=cc["control"].get("esfuerzo")) if doble else None
-        ia_ev = IA("claude", cc["evaluacion"]["modelo"], esfuerzo=cc["evaluacion"].get("esfuerzo"))
-        hilos = 8
-    else:
-        modelo = cfg["ia"]["modelos"]["gemini"]
-        ia_l1, ia_ev = IA("gemini", modelo), IA("gemini", modelo)
-        ia_l2 = IA("gemini", modelo, temperatura=0.7) if doble else None
-        hilos = 1
+    clientes = {}
+
+    def cliente(m):
+        clave = (m["modelo"], m.get("esfuerzo"))
+        if clave not in clientes:
+            clientes[clave] = IA("claude", m["modelo"], esfuerzo=m.get("esfuerzo"))
+        return clientes[clave]
+
+    def procesar(n):
+        while True:
+            pasos = siguiente_paso(n, cfg, cc, pauta, incisos, salida, doble, solo_evaluar)
+            if not pasos:
+                return
+            for cid, m, sistema, texto, imgs in pasos:
+                guardar(ruta(salida, n, ARCHIVO[cid.split("__")[1]]), cliente(m).preguntar(sistema, texto, imgs))
+
     inicio = time.time()
-    with ThreadPoolExecutor(max_workers=hilos) as ex:
-        tareas = {ex.submit(una_prueba, n, ia_l1, ia_l2, ia_ev, cfg, pauta, incisos, salida, solo_evaluar): n
-                  for n in numeros}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        tareas = {ex.submit(procesar, n): n for n in numeros}
         for k, t in enumerate(as_completed(tareas), 1):
             try:
                 t.result()
                 print(f"[{k}/{len(numeros)}] Prueba {tareas[t]} ✅")
             except Exception as e:
                 print(f"[{k}/{len(numeros)}] Prueba {tareas[t]} ❌ {e}")
-    if proveedor == "claude":
-        from comun.lotes import registrar_costos
-        filas = [("?", "directo", m, i, o, False) for ia in (ia_l1, ia_l2, ia_ev) if ia for (m, i, o) in ia.uso]
-        print(f"💵 Costo: US${registrar_costos(RAIZ, filas):.2f} (detalle en costos.csv)")
-    print(f"✅ Terminado en {(time.time() - inicio) / 60:.1f} min. Ahora corre: python 3_revisar.py --ia {proveedor}")
+    filas = [("?", "directo", m, i, o, False) for c in clientes.values() for (m, i, o) in c.uso]
+    print(f"💵 Costo: US${registrar_costos(RAIZ, filas):.2f} (detalle en costos.csv)")
+    print(f"✅ Terminado en {(time.time() - inicio) / 60:.1f} min. Ahora corre: python 3_revisar.py")
+
+
+def gemini_directo(numeros, cfg, pauta, incisos, salida, solo_evaluar):
+    modelo = cfg["ia"]["modelos"]["gemini"]
+    doble = cfg["ia"].get("doble_lectura", True)
+    ia, ia2 = IA("gemini", modelo), (IA("gemini", modelo, temperatura=0.7) if doble else None)
+    for k, n in enumerate(numeros, 1):
+        print(f"[{k}/{len(numeros)}] Prueba {n}")
+        try:
+            if not solo_evaluar and (not existe(salida, n, "l1") or (ia2 and not existe(salida, n, "l2"))):
+                sistema, texto, imgs = entrada_lectura(n, cfg, incisos)
+                if not existe(salida, n, "l1"):
+                    guardar(ruta(salida, n, ARCHIVO["l1"]), ia.preguntar(sistema, texto, imgs))
+                if ia2 and not existe(salida, n, "l2"):
+                    guardar(ruta(salida, n, ARCHIVO["l2"]), ia2.preguntar(sistema, texto, imgs))
+            if existe(salida, n, "l1") and not existe(salida, n, "ev"):
+                ent = entrada_evaluacion(leer(salida, n, "l1"), pauta, incisos)
+                guardar(ruta(salida, n, ARCHIVO["ev"]), ia.preguntar(*ent) if ent else {})
+        except Exception as e:
+            print(f"   ❌ {e}")
+    print("✅ Terminado. Ahora corre: python 3_revisar.py --ia gemini")
 
 
 # --------------------------------------------------------------------------- main
@@ -258,15 +350,18 @@ def main():
     for n in numeros:
         if args.rehacer:
             shutil.rmtree(os.path.join(salida, str(n)), ignore_errors=True)
-        elif args.solo_evaluar and os.path.exists(ruta(salida, n, "evaluacion.json")):
-            os.remove(ruta(salida, n, "evaluacion.json"))
+        elif args.solo_evaluar and existe(salida, n, "ev"):
+            os.remove(ruta(salida, n, ARCHIVO["ev"]))
 
     print(f"🤖 IA: {proveedor} | Incisos: {', '.join(incisos)} | Pruebas: {len(numeros)}"
           + (" | solo evaluación" if args.solo_evaluar else ""))
-    if proveedor == "claude" and not args.rapido:
-        claude_lote(numeros, cfg, pauta, incisos, salida, args.esperar, args.solo_evaluar)
+    if proveedor == "claude":
+        if args.rapido:
+            claude_directo(numeros, cfg, pauta, incisos, salida, args.solo_evaluar)
+        else:
+            claude_lote(numeros, cfg, pauta, incisos, salida, args.esperar, args.solo_evaluar)
     else:
-        directo(numeros, cfg, pauta, incisos, salida, proveedor, args.solo_evaluar)
+        gemini_directo(numeros, cfg, pauta, incisos, salida, args.solo_evaluar)
 
 
 if __name__ == "__main__":

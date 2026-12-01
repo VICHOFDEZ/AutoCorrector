@@ -38,14 +38,15 @@ Siempre en la terminal, **dentro de la carpeta del proyecto** (`cd "ruta\de\la\c
 | B6 | **Revisar el Excel**: filas amarillas/rojas + una muestra de las verdes. Ajusta `PUNTAJE FINAL` (ej. `4` o `6-2`), `COMENTARIO FINAL` y pon `SUBIR = SI` | — | lo que más tiempo toma |
 | B7 | Subir a eMarking: primero simula, luego ejecuta | `python 4_subir.py revision_claude.xlsx` → `... --ejecutar` | ~10 min |
 
-### Qué hace el paso B4 (por cada prueba)
-| Paso | Modelo (en `config.json` → `ia.claude`) | Qué hace |
-|---|---|---|
-| Lectura 1 | Claude **Opus 5.5**, esfuerzo `medium` | Transcribe el manuscrito **sin ver la pauta** (no puede "arreglar" hacia la respuesta correcta). |
-| Lectura 2 (control) | Claude **Sonnet 5.5** | Otra transcripción independiente ("otros ojos"). Si no coinciden → REVISAR. Se apaga con `"doble_lectura": false`. |
-| Evaluación | Claude **Opus 5.5**, esfuerzo `medium` | Compara **solo el texto transcrito** con la pauta: qué niveles cumple y con qué cita exacta. |
+### Qué hace el paso B4 (por cada prueba) — "cascada"
+| Paso | Modelo (en `config.json` → `ia.claude`) | Cuándo | Qué hace |
+|---|---|---|---|
+| Lectura principal | Claude **Sonnet 5.5** | siempre | Transcribe el manuscrito **sin ver la pauta** (no puede "arreglar" hacia la respuesta correcta). |
+| Lectura de control | Claude **Haiku 5.5** | siempre | Otra transcripción independiente y muy barata, solo para detectar diferencias. |
+| Árbitro | Claude **Opus 5.5** | solo en preguntas donde las dos lecturas no coinciden o hay `[ilegible]` | Relee **solo las páginas de esas preguntas**. Si coincide con Sonnet → se usa Sonnet. Si Sonnet no pudo leer y Opus sí → se usa Opus (y se compara con Haiku). Si no coinciden → REVISAR. |
+| Evaluación | Claude **Opus 5.5** | siempre | Compara **solo el texto transcrito** con la pauta: qué niveles cumple y con qué cita exacta. |
 
-Las lecturas van en un primer lote y la evaluación en un segundo (automático). El costo de cada paso queda en `costos.csv`.
+Los pasos van en lotes sucesivos (automático; normalmente 2–3 lotes de < 1 hora). El costo de cada paso queda en `costos.csv`.
 Opciones: `--rapido` (sin lote, ~20–30 min, el doble de precio) · `--solo-evaluar` (rehace solo la evaluación, para calibrar barato) · `--rehacer` · `351428 351429` (solo esas pruebas).
 
 ### Colores del Excel
