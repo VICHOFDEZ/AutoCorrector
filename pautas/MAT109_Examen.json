@@ -1,0 +1,246 @@
+{
+ "nombre": "MAT-109 Álgebra — Examen (2026-2)",
+ "notas_generales": "Examen: lógica proposicional, conjuntos y cuantificadores, inducción, binomio de Newton, ecuaciones e identidades trigonométricas, rectas y proyecciones en R3, números complejos, polinomios y fracciones parciales. 10 preguntas de 6 puntos (niveles 0, 2, 4, 6). Se aceptan procedimientos distintos a la pauta si son matemáticamente correctos.",
+ "incisos": {
+  "1": {
+   "criterio_emarking": "Pregunta 1",
+   "enunciado": "Sabiendo que la proposición (p ∧ ¬r) ⇒ ((q ∨ r) ⇔ ¬p) es falsa, determine los valores de verdad de p, q y r. Luego, determine el valor de verdad de la proposición compuesta [(q ⇒ p) ∧ (¬r ⇒ q)] ⇔ (¬p ∨ r). Justifique su respuesta.",
+   "solucion": "Una implicación es falsa solo si el antecedente es V y el consecuente es F: p ∧ ¬r ≡ V y (q ∨ r) ⇔ ¬p ≡ F. De la conjunción: p ≡ V y r ≡ F. En el consecuente: (q ∨ F) ⇔ F ≡ F, o sea q ⇔ F ≡ F, entonces q ≡ V. Valores: p ≡ V, q ≡ V, r ≡ F. Segunda proposición: [(V ⇒ V) ∧ (V ⇒ V)] ⇔ (F ∨ F) ≡ (V ∧ V) ⇔ F ≡ V ⇔ F ≡ F. La proposición compuesta es FALSA.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Identifica que el antecedente es V y el consecuente es F en la implicación dada, determinando p ≡ V y r ≡ F."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Deduce correctamente el valor de verdad q ≡ V a partir del consecuente."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Evalúa paso a paso la proposición compuesta y concluye correctamente que es Falsa (F)."
+    }
+   ],
+   "respuestas_equivalentes": "Se acepta cualquier notación de verdad (V/F, 1/0, T/F). Una tabla de verdad completa que lleve a los mismos valores es un método válido (marca metodo_distinto). Para el nivel 6 debe verse la evaluación de la segunda proposición, no solo la palabra 'Falsa'."
+  },
+  "2": {
+   "criterio_emarking": "Pregunta 2",
+   "enunciado": "Considere los conjuntos A = {x ∈ Z : x² ≤ 9} y B = {x ∈ Z : −5 < 2x + 1 ≤ 7}. Determine el valor de verdad de la proposición ∀x ∈ A, ∃y ∈ B : (x − y es par) ⇔ (xy < 0). Justifique su respuesta.",
+   "solucion": "A = {−3, −2, −1, 0, 1, 2, 3}. B: −5 < 2x + 1 ≤ 7 ⇔ −6 < 2x ≤ 6 ⇔ −3 < x ≤ 3, B = {−2, −1, 0, 1, 2, 3}. Caso crítico x = 0: xy = 0, así (xy < 0) es F; se necesita (0 − y es par) F, o sea y impar: y = 1 (o −1 o 3) da F ⇔ F ≡ V. Si x < 0 (−3, −2, −1): y = 1 si x es impar, y = 2 si x es par: x − y par (V) y xy < 0 (V). Si x > 0 (1, 2, 3): y = −1 si x es impar, y = −2 si x es par: V ⇔ V. Para todo x ∈ A existe y ∈ B: la proposición es VERDADERA.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Determina correctamente por extensión los conjuntos A y B."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Analiza correctamente los casos x < 0 y x > 0 exhibiendo valores de y ∈ B adecuados."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Analiza el caso crítico x = 0 (mostrando F ⇔ F ≡ V) y concluye correctamente que la proposición es Verdadera."
+    }
+   ],
+   "respuestas_equivalentes": "Cualquier y ∈ B que haga verdadera la bicondicional sirve (VERIFÍCALO): también vale elegir y con ambos lados FALSOS (ej. x = 1, y = 2: x − y = −1 impar y xy = 2 no es < 0, F ⇔ F ≡ V). Analizar cada x de A uno por uno (por ejemplo en una tabla) equivale a analizar los casos. Ojo: y = −3 NO pertenece a B."
+  },
+  "3": {
+   "criterio_emarking": "Pregunta 3",
+   "enunciado": "Demuestre por inducción que para todo n ∈ N: Σ_{k=1}^{n} k(k + 2) = n(n + 1)(2n + 7)/6.",
+   "solucion": "Caso base n = 1: lado izquierdo 1·3 = 3; lado derecho 1·2·9/6 = 3. H.I.: Σ_{k=1}^{n} k(k+2) = n(n+1)(2n+7)/6. P.D.: Σ_{k=1}^{n+1} k(k+2) = (n+1)(n+2)(2n+9)/6. Desarrollo: Σ_{k=1}^{n+1} k(k+2) = Σ_{k=1}^{n} k(k+2) + (n+1)(n+3) = n(n+1)(2n+7)/6 + (n+1)(n+3) = (n+1)[n(2n+7) + 6(n+3)]/6 = (n+1)(2n² + 13n + 18)/6 = (n+1)(n+2)(2n+9)/6. Queda demostrado.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Verifica correctamente el caso base n = 1."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Enuncia correctamente la hipótesis inductiva y plantea el paso inductivo separando el término (n + 1)(n + 3)."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Desarrolla algebraicamente, factoriza y concluye correctamente la demostración para n + 1."
+    }
+   ],
+   "respuestas_equivalentes": "Para el nivel 6 vale también expandir ambos lados como polinomios (ej. (n+1)(n+2)(2n+9)/6 = (2n³ + 15n² + 31n + 18)/6) y mostrar que coinciden, si el álgebra está escrita y es correcta (marca metodo_distinto). Si el caso base se hace con n = 0 en vez de n = 1, cuenta el nivel 2 pero marca metodo_distinto. Comprobar con varios valores de n NO es una demostración."
+  },
+  "4": {
+   "criterio_emarking": "Pregunta 4",
+   "enunciado": "Encuentre el coeficiente del término x⁴ en el desarrollo de (2x² − 1/x²)^10.",
+   "solucion": "Término general: T_{k+1} = C(10,k)(2x²)^{10−k}(−x^{−2})^k = (−1)^k C(10,k) 2^{10−k} x^{20−4k}, k = 0,…,10. 20 − 4k = 4 ⇒ k = 4 (término T_5). Coeficiente = (−1)^4 C(10,4) 2^6 = 210 · 64 = 13440.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Plantea correctamente el término general del binomio de Newton con potencias de x agrupadas."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Iguala el exponente a 4 y obtiene correctamente k = 4."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Evalúa el coeficiente combinatorio y las potencias, obteniendo 13440."
+    }
+   ],
+   "respuestas_equivalentes": "Si el estudiante usa el índice al revés (ej. C(10,k)(2x²)^k(−x^{−2})^{10−k}), el exponente es 4k − 20 y obtiene k = 6: es equivalente y correcto (C(10,6) = C(10,4) = 210). El coeficiente final es 13440 (positivo)."
+  },
+  "5": {
+   "criterio_emarking": "Pregunta 5",
+   "enunciado": "Resuelva en el intervalo [0, 2π): 2 sen²(x) − 3 cos(x) = 3.",
+   "solucion": "Con sen²(x) = 1 − cos²(x): 2 − 2cos²(x) − 3cos(x) = 3 ⇒ 2cos²(x) + 3cos(x) + 1 = 0 ⇒ (2cos(x) + 1)(cos(x) + 1) = 0. cos(x) = −1/2 ⇒ x = 2π/3, 4π/3; cos(x) = −1 ⇒ x = π. S = {2π/3, π, 4π/3}.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Utiliza la identidad sen²(x) = 1 − cos²(x) y reduce a la ecuación cuadrática 2cos²(x) + 3cos(x) + 1 = 0."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Factoriza o resuelve la ecuación cuadrática obteniendo cos(x) = −1/2 y cos(x) = −1."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Encuentra todas las soluciones correctas en [0, 2π): x ∈ {2π/3, π, 4π/3}."
+    }
+   ],
+   "respuestas_equivalentes": "La cuadrática puede aparecer multiplicada por −1 (−2cos² − 3cos − 1 = 0) o con un cambio de variable (u = cos x): es equivalente. Se acepta la fórmula general en vez de factorizar. Soluciones en grados (120°, 180°, 240°) son correctas."
+  },
+  "6": {
+   "criterio_emarking": "Pregunta 6",
+   "enunciado": "Verifique la identidad trigonométrica: (1 + tan(x))/(1 − tan(x)) = (1 + sen(2x))/cos(2x).",
+   "solucion": "(1 + tan x)/(1 − tan x) = (1 + sen x/cos x)/(1 − sen x/cos x) = (cos x + sen x)/(cos x − sen x). Amplificando por (cos x + sen x): (cos x + sen x)²/(cos²x − sen²x) = (cos²x + 2 sen x cos x + sen²x)/(cos²x − sen²x) = (1 + sen(2x))/cos(2x).",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Reescribe tan(x) en términos de sen(x) y cos(x) y simplifica la fracción compuesta."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Amplifica adecuadamente por cos(x) + sen(x) (o desarrolla el lado derecho usando identidades de ángulo doble) para formar diferencia de cuadrados y binomio al cuadrado."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Aplica las identidades pitagórica y de ángulo doble para concluir exactamente la igualdad."
+    }
+   ],
+   "respuestas_equivalentes": "Partir del lado derecho y llegar al izquierdo, o transformar ambos lados hasta una misma expresión, es válido. NO es válido 'multiplicar cruzado' asumiendo la igualdad y llegar a algo verdadero sin justificar que los pasos son reversibles (no cumple el nivel 6)."
+  },
+  "7": {
+   "criterio_emarking": "Pregunta 7",
+   "enunciado": "Considere los puntos A(1, −1, 2), B(3, 2, 0) y C(0, 4, 1) en R³. Determine la ecuación vectorial y paramétrica de la recta L que pasa por A y B, y calcule la proyección vectorial del vector AC sobre dicha recta.",
+   "solucion": "d = AB = (2, 3, −2). L: (x,y,z) = (1,−1,2) + t(2,3,−2), t ∈ R; paramétricas x = 1 + 2t, y = −1 + 3t, z = 2 − 2t. AC = (−1, 5, −1). proy_d AC = (AC·d/||d||²) d; AC·d = −2 + 15 + 2 = 15; ||d||² = 17; proy = (15/17)(2,3,−2) = (30/17, 45/17, −30/17).",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Calcula el vector director AB = (2, 3, −2) y escribe las ecuaciones vectorial y paramétrica de L."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Determina AC = (−1, 5, −1) y plantea correctamente la fórmula de proyección vectorial sobre d."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Calcula correctamente el producto punto, la norma al cuadrado y obtiene el vector proyección (30/17, 45/17, −30/17)."
+    }
+   ],
+   "respuestas_equivalentes": "Para la recta sirve cualquier punto de L (ej. B(3,2,0)) y cualquier múltiplo no nulo de (2,3,−2) (ej. BA = (−2,−3,2)); la proyección es la misma (30/17, 45/17, −30/17) ≈ (1,76; 2,65; −1,76). La proyección ESCALAR (15/√17) sola no es la proyección vectorial."
+  },
+  "8": {
+   "criterio_emarking": "Pregunta 8",
+   "enunciado": "Considere z = −1 + √3 i. Determine z en su forma polar z = |z|(cos(θ) + i sen(θ)) (para θ ∈ ]−π, π]) y calcule z⁷.",
+   "solucion": "|z| = √(1 + 3) = 2. Segundo cuadrante: cos θ = −1/2, sen θ = √3/2 ⇒ θ = 2π/3. z = 2(cos(2π/3) + i sen(2π/3)). De Moivre: z⁷ = 2⁷(cos(14π/3) + i sen(14π/3)) = 128(cos(14π/3) + i sen(14π/3)). Reduciendo: 14π/3 = 4π + 2π/3 ⇒ z⁷ = 128(cos(2π/3) + i sen(2π/3)) = 128(−1/2 + i√3/2) = −64 + 64√3 i.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Calcula correctamente el módulo |z| = 2 y el argumento principal θ = 2π/3, expresando z en forma polar."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Aplica correctamente el Teorema de De Moivre para plantear z⁷."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Reduce el ángulo, evalúa las funciones trigonométricas y expresa z⁷."
+    }
+   ],
+   "respuestas_equivalentes": "θ = 120° es equivalente a 2π/3. Para z⁷ son equivalentes 128 cis(2π/3), 128 cis(14π/3 − 4π) y −64 + 64√3 i. El argumento −4π/3 NO está en ]−π, π] para z (es error en el nivel 2)."
+  },
+  "9": {
+   "criterio_emarking": "Pregunta 9",
+   "enunciado": "Sea p(x) = x³ − 4x² − 11x + 30. Sabiendo que 2 es una raíz de p(x), encuentre todas sus raíces y factorice completamente p(x) en factores lineales.",
+   "solucion": "Por el Teorema del Factor, (x − 2) es factor. División sintética: 2 | 1 −4 −11 30 → 1 −2 −15 0. p(x) = (x − 2)(x² − 2x − 15) = (x − 2)(x − 5)(x + 3). Raíces: 2, 5, −3.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Reconoce que (x − 2) es un factor de p(x) por el Teorema del Factor y plantea la división polinomial o sintética."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Divide correctamente p(x) por (x − 2) para obtener el cociente x² − 2x − 15."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Determina las raíces restantes 5 y −3 y escribe la factorización lineal completa de p(x)."
+    }
+   ],
+   "respuestas_equivalentes": "División larga, Ruffini o coeficientes indeterminados son válidos. Las raíces del cociente pueden salir por factorización o fórmula general. El orden de los factores no importa."
+  },
+  "10": {
+   "criterio_emarking": "Pregunta 10",
+   "enunciado": "Descomponga en suma de fracciones parciales (3x² − 4x − 2)/(x(x − 1)²), determinando explícitamente el valor de todas las constantes reales involucradas. Justifique cada paso de su desarrollo.",
+   "solucion": "Fracción propia. Forma: A/x + B/(x − 1) + C/(x − 1)². 3x² − 4x − 2 = A(x − 1)² + Bx(x − 1) + Cx. x = 0: A = −2. x = 1: C = 3 − 4 − 2 = −3. Coeficiente de x²: A + B = 3 ⇒ B = 5 (verificación coeficiente de x: −2A − B + C = 4 − 5 − 3 = −4 ✓). Resultado: −2/x + 5/(x − 1) − 3/(x − 1)².",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Plantea correctamente la estructura de descomposición en fracciones parciales A/x + B/(x − 1) + C/(x − 1)²."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Elimina denominadores y determina correctamente al menos dos constantes (por ejemplo, A = −2 y C = −3)."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Determina todas las constantes (A = −2, B = 5, C = −3) y escribe explícitamente la descomposición final."
+    }
+   ],
+   "respuestas_equivalentes": "Las constantes pueden tener otros nombres u otro orden; lo que importa son los valores en cada fracción. Sirve evaluar en puntos, igualar coeficientes o un sistema de ecuaciones. Si plantea la estructura sin el término (x − 1)² (solo A/x + B/(x − 1)), la estructura es incorrecta."
+  }
+ }
+}
