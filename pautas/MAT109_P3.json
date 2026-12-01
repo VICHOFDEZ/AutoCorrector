@@ -24,7 +24,7 @@
           "descriptor": "Calcula el producto punto y concluye correctamente la ortogonalidad."
         }
       ],
-      "respuestas_equivalentes": "sqrt(66) puede aparecer como aproximación decimal (~8,12)."
+      "respuestas_equivalentes": "sqrt(66) puede aparecer como aproximación decimal (~8,12). Si hace la combinación lineal y el producto punto con la conclusión correcta pero NO calcula la norma (o la calcula mal), asigna el nivel 6 con descuento -1 o -2 por la norma, explicándolo."
     },
     "1b": {
       "criterio_emarking": "Pregunta 1b",
@@ -152,7 +152,7 @@
           "descriptor": "Obtiene correctamente el punto de intersección."
         }
       ],
-      "respuestas_equivalentes": ""
+      "respuestas_equivalentes": "Método alternativo válido: encontrar el valor de t (o el punto) por inspección/tanteo y VERIFICAR explícitamente que el punto cumple la ecuación de la recta y la del plano. Si la verificación está escrita y es correcta, cuenta todos los niveles y marca \"metodo_distinto\": true (y \"solo_resultado\": false). Si da el punto sin ninguna verificación ni cálculo, es solo resultado."
     },
     "4a": {
       "criterio_emarking": "Pregunta 4a",
