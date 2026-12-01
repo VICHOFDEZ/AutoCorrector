@@ -168,6 +168,24 @@ def hoja_calibracion(wb, filas):
     return iguales, total
 
 
+def hoja_filtro(wb):
+    ruta = os.path.join(RAIZ, "filtro.csv")
+    if not os.path.exists(ruta):
+        return
+    with open(ruta, encoding="utf-8-sig") as f:
+        filas = list(csv.DictReader(f, delimiter=";"))
+    ws = wb.create_sheet("Filtro")
+    anexar(ws, ["Prueba", "Páginas apartadas (posibles_vacias)", "Cantidad"])
+    por_prueba = {}
+    for x in filas:
+        if x["decision"] == "APARTADA":
+            por_prueba.setdefault(x["prueba"], []).append(x["pagina"])
+    for prueba in sorted({x["prueba"] for x in filas}):
+        lista = por_prueba.get(prueba, [])
+        anexar(ws, [int(prueba), ", ".join(lista), len(lista)])
+    ajustar(ws, {"A": 10, "B": 50, "C": 10})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ia", help="gemini, claude o agente")
@@ -186,6 +204,7 @@ def main():
     hoja_revision(wb, filas)
     hoja_detalle(wb, filas)
     calib = hoja_calibracion(wb, filas)
+    hoja_filtro(wb)
     ruta = os.path.join(RAIZ, f"revision_{ia}.xlsx")
     wb.save(ruta)
 

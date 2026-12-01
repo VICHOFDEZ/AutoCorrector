@@ -63,6 +63,13 @@ python 1_descargar.py todas
 ```
 (o `python 1_descargar.py 351428 351429` para algunas). Queda una carpeta por prueba en `pruebas/`.
 
+### Paso 1b — Apartar páginas vacías (opcional, ahorra costo)
+```
+python 1b_filtrar.py
+```
+Compara cada página con la misma página de los demás alumnos (para descontar lo impreso) y mueve las que no tienen escritura a `pruebas/<n>/posibles_vacias/`. No borra nada: `python 1b_filtrar.py --deshacer` las devuelve. Necesita al menos 5 pruebas. El detalle queda en `filtro.csv`.
+Ojo: NO usa el peso del archivo; en estos escaneos una hoja vacía puede pesar más que una escrita.
+
 ### Paso 2 — Corregir (elige UNA de las dos formas)
 
 **A) Modo API (automático):**

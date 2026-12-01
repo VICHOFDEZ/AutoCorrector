@@ -10,3 +10,4 @@ log_subida_*.csv
 calibracion.csv
 __pycache__/
 *.pyc
+filtro.csv

@@ -7,7 +7,7 @@ from difflib import SequenceMatcher
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ALERTAS = {
-    "NO_ENCONTRADA": "No se encontró la respuesta en la prueba",
+    "NO_ENCONTRADA": "No se encontró la respuesta (revisa también la carpeta posibles_vacias)",
     "EN_BLANCO": "Respuesta en blanco",
     "ILEGIBLE": "Hay partes ilegibles",
     "LECTURAS_DIFIEREN": "Las dos lecturas del manuscrito no coinciden",

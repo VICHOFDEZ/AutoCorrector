@@ -13,7 +13,7 @@ Vas a corregir pruebas manuscritas. Trabajas en **dos fases separadas**. No mezc
 
 ### Datos
 - `config.json` → `incisos_a_corregir`: los incisos que debes procesar. `saltar_paginas`: páginas que no debes mirar (portada).
-- `pruebas/<numero>/pag_XX.jpg`: páginas de cada prueba, en orden (XX = número de página).
+- `pruebas/<numero>/pag_XX.jpg`: páginas de cada prueba, en orden (XX = número de página). Usa SOLO las que están directamente en esa carpeta: las de `posibles_vacias/` fueron apartadas por el filtro.
 - La pauta está en el archivo indicado en `config.json` → `pauta`. **No la abras durante la Fase 1.**
 
 ### Fase 1 — Transcribir TODAS las pruebas (sin mirar la pauta)
