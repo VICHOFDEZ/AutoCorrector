@@ -68,6 +68,7 @@ python 1_descargar.py todas
 python 1b_filtrar.py
 ```
 Compara cada página con la misma página de los demás alumnos (para descontar lo impreso) y mueve las que no tienen escritura a `pruebas/<n>/posibles_vacias/`. No borra nada: `python 1b_filtrar.py --deshacer` las devuelve. Necesita al menos 5 pruebas. El detalle queda en `filtro.csv`.
+**Revisa `filtro_revision.pdf`** antes de corregir: muestra en miniatura todas las páginas que no se enviarán a la IA (portada incluida). Si alguna tiene escritura: `python 1b_filtrar.py --devolver <prueba> <página>`.
 Ojo: NO usa el peso del archivo; en estos escaneos una hoja vacía puede pesar más que una escrita.
 
 ### Paso 2 — Corregir (elige UNA de las dos formas)

@@ -11,3 +11,4 @@ calibracion.csv
 __pycache__/
 *.pyc
 filtro.csv
+filtro_revision.pdf

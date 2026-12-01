@@ -3,6 +3,11 @@ PASO 1b — Apartar las páginas que probablemente están vacías (antes de Math
 
     python 1b_filtrar.py              → filtra todas las pruebas descargadas
     python 1b_filtrar.py --deshacer   → devuelve todas las páginas apartadas a su lugar
+    python 1b_filtrar.py --devolver 351399 16   → devuelve UNA página que no debió apartarse
+
+Después de filtrar crea filtro_revision.pdf: miniaturas de TODAS las páginas que no se enviarán
+(portada incluida), una hoja por prueba. Revísalo antes de corregir: si ves escritura en alguna,
+devuélvela con --devolver.
 
 Cómo decide (no usa el peso del archivo: en estos escaneos una hoja vacía puede pesar MÁS que una escrita,
 por el "grano" del escáner):
@@ -65,10 +70,70 @@ def deshacer(pruebas):
     print(f"↩️  {n} páginas devueltas a su lugar.")
 
 
+def hoja_revision(pruebas, saltar, filas):
+    """PDF con miniaturas de todo lo que NO se enviará a la IA, para revisión humana."""
+    from PIL import ImageDraw, ImageFont
+    def cargar_fuente(tam):
+        for nombre in ("arial.ttf", "segoeui.ttf", "DejaVuSans.ttf"):  # Windows primero; con tildes
+            try:
+                return ImageFont.truetype(nombre, tam)
+            except OSError:
+                pass
+        try:
+            return ImageFont.load_default(size=tam)
+        except TypeError:
+            return ImageFont.load_default()
+    fuente, fuente_t = cargar_fuente(22), cargar_fuente(30)
+    tinta_de = {(f[0], f[1]): f[2] for f in filas}
+    hojas = []
+    for p in pruebas:
+        base = os.path.join(RAIZ, "pruebas", p)
+        items = []
+        for f in sorted(os.listdir(base)):
+            if f.startswith("pag_") and f.endswith(".jpg") and int(f[4:6]) in saltar:
+                items.append((int(f[4:6]), os.path.join(base, f), "siempre se salta"))
+        vac = os.path.join(base, CARPETA_VACIAS)
+        if os.path.isdir(vac):
+            for f in sorted(os.listdir(vac)):
+                n = int(f[4:6])
+                items.append((n, os.path.join(vac, f), f"tinta {tinta_de.get((p, n), '?')}"))
+        items.sort()
+        col, fil, tw, th, m = 5, 3, 320, 414, 20
+        for i in range(0, max(1, len(items)), col * fil):
+            hoja = Image.new("RGB", (col * (tw + m) + m, fil * (th + 50) + 90), "white")
+            d = ImageDraw.Draw(hoja)
+            d.text((m, 20), f"Prueba {p} — páginas que NO se envían a la IA ({len(items)})", fill="black", font=fuente_t)
+            for k, (n, ruta, nota) in enumerate(items[i:i + col * fil]):
+                x, y = m + (k % col) * (tw + m), 80 + (k // col) * (th + 50)
+                im = Image.open(ruta).convert("RGB")
+                im.thumbnail((tw, th))
+                hoja.paste(im, (x, y))
+                d.rectangle([x, y, x + im.width, y + im.height], outline="gray")
+                d.text((x, y + th + 5), f"pág. {n:02d} · {nota}", fill="black", font=fuente)
+            hojas.append(hoja)
+    if hojas:
+        ruta = os.path.join(RAIZ, "filtro_revision.pdf")
+        hojas[0].save(ruta, save_all=True, append_images=hojas[1:], resolution=100)
+        return ruta
+
+
+def devolver(prueba, pagina):
+    origen = os.path.join(RAIZ, "pruebas", prueba, CARPETA_VACIAS, f"pag_{int(pagina):02d}.jpg")
+    if not os.path.exists(origen):
+        print(f"❌ No existe {origen}")
+        return
+    shutil.move(origen, os.path.join(RAIZ, "pruebas", prueba, os.path.basename(origen)))
+    print(f"↩️  Prueba {prueba}, página {int(pagina):02d} devuelta: se enviará a la IA.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--deshacer", action="store_true")
+    ap.add_argument("--devolver", nargs=2, metavar=("PRUEBA", "PAGINA"))
     args = ap.parse_args()
+    if args.devolver:
+        devolver(*args.devolver)
+        return
     cfg = config().get("filtro", {})
     umbral = float(cfg.get("umbral_tinta", 0.5))
     sensibilidad = float(cfg.get("sensibilidad", 10))
@@ -111,8 +176,12 @@ def main():
         w.writerow(["prueba", "pagina", "tinta", "decision"])
         w.writerows(sorted(filas, key=lambda x: (x[0], x[1])))
     total = len(filas)
+    pdf = hoja_revision(pruebas, saltar, filas)
     print(f"\n✅ {apartadas} de {total} páginas apartadas en '{CARPETA_VACIAS}/' ({apartadas / total * 100:.0f}%). "
           f"Detalle en filtro.csv. Para revertir: python 1b_filtrar.py --deshacer")
+    if pdf:
+        print(f"👀 REVISA {os.path.basename(pdf)}: ahí están todas las páginas que no se enviarán (portada incluida).\n"
+              f"   Si ves escritura en alguna: python 1b_filtrar.py --devolver <prueba> <página>")
 
 
 if __name__ == "__main__":
