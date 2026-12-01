@@ -18,7 +18,8 @@ Qué hace con Claude, por prueba (la portada y las páginas apartadas por 1b_fil
      Opus relee SOLO las páginas de esas preguntas. Si Opus coincide con Sonnet → se usa Sonnet;
      si Sonnet no pudo leer y Opus sí → se usa Opus (y se compara con Haiku); si no coinciden → REVISAR.
   3) Evaluación (Opus): compara SOLO el texto transcrito con la pauta.
-Los pasos van en lotes sucesivos (automático). Todo queda en resultados/<ia>/<prueba>/ y el costo en costos.csv.
+Los pasos van en lotes sucesivos (automático). Todo queda en resultados/<ia>/<prueba>/ (o secciones/<sección>/resultados/...)
+y el costo en costos.csv. Con secciones, todas van juntas en el mismo lote (o --seccion S1 para una sola).
 Los modelos se eligen en config.json → ia → claude.
 """
 import argparse
@@ -29,7 +30,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from comun.ia import IA, cuerpo_claude, extraer_json, imagen_b64, texto_de_mensaje
-from comun.reglas import RAIZ, cargar_json, config, paginas_utiles, similitud
+from comun.reglas import RAIZ, cargar_json, config, lista_secciones, numeros_en, paginas_utiles, similitud
+
+UBIC = {}  # número de prueba → carpeta de su sección (RAIZ si no hay secciones)
 
 CLAUDE_POR_DEFECTO = {
     "lectura": {"modelo": "claude-sonnet-5-5", "esfuerzo": "medium"},
@@ -55,7 +58,8 @@ def guardar(ruta_archivo, datos):
 
 
 def ruta(salida, numero, archivo):
-    return os.path.join(salida, str(numero), archivo)
+    """salida = nombre de la IA ("claude"/"gemini"); queda en <sección>/resultados/<ia>/<prueba>/<archivo>."""
+    return os.path.join(UBIC.get(int(numero), RAIZ), "resultados", salida, str(numero), archivo)
 
 
 def existe(salida, n, paso):
@@ -82,7 +86,7 @@ def paginas_de(numero, cfg, incisos, solo=None):
     """Páginas que SÍ se envían: las de la carpeta (no las de posibles_vacias) menos saltar_paginas,
     y si config.json tiene "paginas", solo las de las preguntas a corregir + la hoja extra.
     Con `solo`, únicamente esos números de página."""
-    carpeta = os.path.join(RAIZ, "pruebas", str(numero))
+    carpeta = os.path.join(UBIC.get(int(numero), RAIZ), "pruebas", str(numero))
     saltar = set(cfg["ia"].get("saltar_paginas", [1]))
     utiles = paginas_utiles(cfg, incisos)
     pags = sorted(f for f in os.listdir(carpeta) if f.startswith("pag_") and f.endswith(".jpg"))
@@ -214,7 +218,7 @@ def claude_lote(numeros, cfg, pauta, incisos, salida, esperar, solo_evaluar):
     cc = {**CLAUDE_POR_DEFECTO, **cfg["ia"].get("claude", {})}
     doble = cfg["ia"].get("doble_lectura", True)
     api = Lotes()
-    ruta_estado = os.path.join(salida, "_lotes_en_curso.json")
+    ruta_estado = os.path.join(RAIZ, "resultados", salida, "_lotes_en_curso.json")
     nombres = {"l1": "lectura principal", "l2": "lectura de control", "l3": "árbitro (Opus)", "ev": "evaluación"}
 
     while True:
@@ -343,6 +347,7 @@ def main():
     ap.add_argument("--solo-evaluar", action="store_true")
     ap.add_argument("--esperar", action="store_true")
     ap.add_argument("--rapido", action="store_true")
+    ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json)")
     ap.add_argument("--evaluador", choices=["opus", "sonnet", "haiku"],
                     help="cambia SOLO por esta vez el modelo que evalúa (para comparar en la calibración)")
     args = ap.parse_args()
@@ -361,23 +366,37 @@ def main():
         return
 
     proveedor = args.ia or cfg["ia"]["proveedor"]
-    salida = os.path.join(RAIZ, "resultados", proveedor)
-    numeros = args.pruebas or sorted(int(d) for d in os.listdir(os.path.join(RAIZ, "pruebas")) if d.isdigit())
+    salida = proveedor
+    for _, base, _ in lista_secciones(cfg):          # dónde está cada prueba (todas las secciones)
+        for n in numeros_en(base):
+            if n in UBIC:
+                print(f"⚠️  La prueba {n} está en dos secciones; se usa {UBIC[n]}")
+            UBIC.setdefault(n, base)
+    elegidas = lista_secciones(cfg, args.seccion)
+    if args.pruebas:
+        no_estan = [n for n in args.pruebas if n not in UBIC]
+        if no_estan:
+            print(f"❌ Estas pruebas no están descargadas: {no_estan}")
+            return
+        numeros = args.pruebas
+    else:
+        numeros = [n for _, base, _ in elegidas for n in numeros_en(base)]
+    if not numeros:
+        print("❌ No hay pruebas descargadas. Corre primero: python 1_descargar.py todas")
+        return
 
-    if os.path.exists(os.path.join(salida, "_lotes_en_curso.json")) and (args.rehacer or args.solo_evaluar):
+    if os.path.exists(os.path.join(RAIZ, "resultados", salida, "_lotes_en_curso.json")) and (args.rehacer or args.solo_evaluar):
         print("❌ Hay un lote en curso: espera a que termine (corre el comando sin --rehacer / --solo-evaluar).")
         return
     for n in numeros:
         if args.rehacer:
-            shutil.rmtree(os.path.join(salida, str(n)), ignore_errors=True)
+            shutil.rmtree(os.path.dirname(ruta(salida, n, "x")), ignore_errors=True)
         elif args.solo_evaluar and existe(salida, n, "ev"):
             os.remove(ruta(salida, n, ARCHIVO["ev"]))
 
-    utiles = paginas_utiles(cfg, incisos)
-    if cfg.get("paginas") and utiles is None:
-        print("⚠️  config.json → \"paginas\" no tiene todas las preguntas pedidas: se enviarán TODAS las páginas.")
-    elif utiles:
-        print(f"📄 Solo se envían las páginas {_texto_rango(utiles)} (preguntas pedidas + hoja extra).")
+    nombres = [x for x, _, _ in elegidas if x]
+    if nombres and not args.pruebas:
+        print(f"📂 Secciones: {', '.join(nombres)}" + (" (todas van en el mismo lote)" if len(nombres) > 1 else ""))
     print(f"🤖 IA: {proveedor} | Incisos: {', '.join(incisos)} | Pruebas: {len(numeros)}"
           + (" | solo evaluación" if args.solo_evaluar else ""))
     if proveedor == "claude":

@@ -21,6 +21,9 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from comun.emarking import BASE
 from comun.reglas import ALERTAS, RAIZ, cargar_json, config, decidir, formato_puntaje, leer_puntaje
+from comun.reglas import lista_secciones, titulo_seccion
+
+BASE = RAIZ  # carpeta de la sección
 
 AMARILLO = PatternFill("solid", fgColor="FFF2CC")
 VERDE = PatternFill("solid", fgColor="E2EFDA")
@@ -121,7 +124,7 @@ def hoja_detalle(wb, filas):
 
 
 def hoja_calibracion(wb, filas):
-    ruta = os.path.join(RAIZ, "calibracion.csv")
+    ruta = os.path.join(BASE, "calibracion.csv")
     if not os.path.exists(ruta):
         return None
     with open(ruta, encoding="utf-8-sig") as f:
@@ -177,7 +180,7 @@ def hoja_calibracion(wb, filas):
 
 
 def hoja_filtro(wb):
-    ruta = os.path.join(RAIZ, "filtro.csv")
+    ruta = os.path.join(BASE, "filtro.csv")
     if not os.path.exists(ruta):
         return
     with open(ruta, encoding="utf-8-sig") as f:
@@ -195,33 +198,37 @@ def hoja_filtro(wb):
 
 
 def main():
+    global BASE
     ap = argparse.ArgumentParser()
     ap.add_argument("--ia", help="gemini, claude o agente")
+    ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json); un Excel por sección")
     args = ap.parse_args()
     cfg = config()
     ia = args.ia or cfg["ia"]["proveedor"]
-    carpeta = os.path.join(RAIZ, "resultados", ia)
-    if not os.path.isdir(carpeta):
-        print(f"❌ No hay resultados en resultados/{ia}. Corre primero el paso 2.")
-        return
     pauta = cargar_json(os.path.join(RAIZ, cfg["pauta"]))
-    filas = resultados(carpeta, pauta, cfg["ia"].get("revisar_en_blanco", True),
-                       cfg["ia"].get("regla_niveles", "mas_alto"))
-
-    wb = Workbook()
-    hoja_revision(wb, filas)
-    hoja_detalle(wb, filas)
-    calib = hoja_calibracion(wb, filas)
-    hoja_filtro(wb)
-    ruta = os.path.join(RAIZ, f"revision_{ia}.xlsx")
-    wb.save(ruta)
-
-    ok = sum(r["estado"] == "OK" for r in filas)
-    print(f"✅ {os.path.basename(ruta)}: {len(filas)} filas — {ok} OK, {len(filas) - ok} para REVISAR.")
-    if calib:
-        print(f"🎯 Calibración: la IA coincide contigo en {calib[0]} de {calib[1]} incisos.")
-    print("Abre el Excel, revisa las filas amarillas/rojas, ajusta PUNTAJE FINAL / COMENTARIO FINAL "
-          "y pon SUBIR = SI en lo que apruebes. Luego: python 4_subir.py " + os.path.basename(ruta))
+    for nombre, base, _ in lista_secciones(cfg, args.seccion):
+        BASE = base
+        print(titulo_seccion(nombre))
+        carpeta = os.path.join(base, "resultados", ia)
+        if not os.path.isdir(carpeta):
+            print(f"❌ No hay resultados en {os.path.relpath(carpeta, RAIZ)}. Corre primero el paso 2.")
+            continue
+        filas = resultados(carpeta, pauta, cfg["ia"].get("revisar_en_blanco", True),
+                           cfg["ia"].get("regla_niveles", "mas_alto"))
+        wb = Workbook()
+        hoja_revision(wb, filas)
+        hoja_detalle(wb, filas)
+        calib = hoja_calibracion(wb, filas)
+        hoja_filtro(wb)
+        ruta = os.path.join(base, f"revision_{ia}.xlsx")
+        wb.save(ruta)
+        rel = os.path.relpath(ruta, RAIZ)
+        ok = sum(r["estado"] == "OK" for r in filas)
+        print(f"✅ {rel}: {len(filas)} filas — {ok} OK, {len(filas) - ok} para REVISAR.")
+        if calib:
+            print(f"🎯 Calibración: la IA coincide contigo en {calib[0]} de {calib[1]} incisos.")
+        print(f"   Revísalo y luego: python 4_subir.py {rel}")
+    print("\nEn cada Excel: revisa las filas amarillas/rojas, ajusta PUNTAJE FINAL / COMENTARIO FINAL y pon SUBIR = SI.")
 
 
 if __name__ == "__main__":

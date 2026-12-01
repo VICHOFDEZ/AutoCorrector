@@ -21,6 +21,10 @@ para que **tú revises**. Después sube a eMarking solo lo que aprobaste: puntaj
 | A3 | **API de Claude** | platform.claude.com → cargar crédito → crear API key → copiar `claves_ejemplo.json` como `claves.json` y pegarla en `"claude"`. Poner un **límite de gasto**. `claves.json` nunca se sube a GitHub. |
 | A4 | **Calibración** (recomendado con cada pauta nueva) | Corrige a mano 5 pruebas en eMarking, corre `python exportar_mis_notas.py` y luego los pasos B con esas 5. La hoja "Calibración" del Excel te dice cuánto coincide la IA contigo. Ajusta la pauta/reglas si hace falta y repite solo la evaluación con `--solo-evaluar`. |
 
+**Varias secciones:** en `config.json` → `emarking` → `secciones` pon una línea por sección con la URL de su lista de pruebas
+(`"S1": "https://..."`). Cada sección queda en su carpeta `secciones/<nombre>/` (pruebas, resultados, filtro, Excel, calibración) y
+todos los comandos trabajan con todas las secciones; `--seccion S1` para una sola. `2_corregir.py` envía todas las secciones en el mismo lote.
+
 **Corregir solo algunas preguntas (más barato):** en `config.json` → `paginas`, anota en qué páginas está cada pregunta y la hoja extra, por ejemplo
 `"paginas": {"1": "2-5", "2": "6-9", "3": "10-13", "4": "14-17", "5": "18-20", "extra": "21-24"}` (también sirve por inciso: `"4a": "14-15"`).
 Con `incisos_a_corregir: ["3a","3b"]` solo se filtran y se envían las páginas 10–13 + 21–24. Mira el formato en una prueba descargada (`pruebas/<n>/`)
@@ -76,7 +80,7 @@ Opciones: `--rapido` (sin lote, ~20–30 min, el doble de precio) · `--solo-eva
 | Página con respuesta descartada | El filtro no borra nada y genera `filtro_revision.pdf` para que lo verifiques. |
 | Se sube algo sin revisar | Solo sube `SUBIR = SI`, primero simula, pide confirmación y no toca preguntas que ya tenían nota. |
 
-Reglas de corrección (calibradas con un ayudante): copiar el enunciado o los datos no es avance (salvo si el nivel pide identificarlos) · si el nivel pide "plantear", plantear bien = nivel completo y plantear con error = nivel −1 · crédito parcial = nivel con descuento −1/−2 · nunca descontar por notación. Están en `prompts/evaluar.md`.
+Reglas de corrección (calibradas con un ayudante): copiar el enunciado o los datos no es avance (salvo si el nivel pide identificarlos) · si el nivel pide "plantear", plantear bien = nivel completo y plantear con error = nivel −1 · crédito parcial = nivel con descuento −1/−2 · si el nivel pide varios resultados y obtiene solo parte (con desarrollo, no "mágicamente"): falta 1 → −1, faltan 2 o más → −2 · nunca descontar por notación. Están en `prompts/evaluar.md`.
 
 ## Carpetas y archivos
 | | Qué es | ¿Lo editas? |

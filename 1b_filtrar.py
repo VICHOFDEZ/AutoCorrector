@@ -27,7 +27,9 @@ import shutil
 import numpy as np
 from PIL import Image, ImageFilter
 
-from comun.reglas import RAIZ, cargar_json, config, paginas_utiles
+from comun.reglas import RAIZ, cargar_json, config, lista_secciones, paginas_utiles, titulo_seccion
+
+BASE = RAIZ  # carpeta de la sección que se está filtrando
 
 CARPETA_VACIAS = "posibles_vacias"
 MIN_PRUEBAS = 5
@@ -61,10 +63,10 @@ def tinta(img, plant, sensibilidad):
 def deshacer(pruebas):
     n = 0
     for p in pruebas:
-        carpeta = os.path.join(RAIZ, "pruebas", p, CARPETA_VACIAS)
+        carpeta = os.path.join(BASE, "pruebas", p, CARPETA_VACIAS)
         if os.path.isdir(carpeta):
             for f in os.listdir(carpeta):
-                shutil.move(os.path.join(carpeta, f), os.path.join(RAIZ, "pruebas", p, f))
+                shutil.move(os.path.join(carpeta, f), os.path.join(BASE, "pruebas", p, f))
                 n += 1
             os.rmdir(carpeta)
     print(f"↩️  {n} páginas devueltas a su lugar.")
@@ -87,7 +89,7 @@ def hoja_revision(pruebas, saltar, filas, fuera=()):
     tinta_de = {(f[0], f[1]): f[2] for f in filas}
     hojas = []
     for p in pruebas:
-        base = os.path.join(RAIZ, "pruebas", p)
+        base = os.path.join(BASE, "pruebas", p)
         items = []
         for f in sorted(os.listdir(base)):
             if f.startswith("pag_") and f.endswith(".jpg") and int(f[4:6]) in saltar:
@@ -115,28 +117,41 @@ def hoja_revision(pruebas, saltar, filas, fuera=()):
                 d.text((x, y + th + 5), f"pág. {n:02d} · {nota}", fill="black", font=fuente)
             hojas.append(hoja)
     if hojas:
-        ruta = os.path.join(RAIZ, "filtro_revision.pdf")
+        ruta = os.path.join(BASE, "filtro_revision.pdf")
         hojas[0].save(ruta, save_all=True, append_images=hojas[1:], resolution=100)
         return ruta
 
 
 def devolver(prueba, pagina):
-    origen = os.path.join(RAIZ, "pruebas", prueba, CARPETA_VACIAS, f"pag_{int(pagina):02d}.jpg")
+    origen = os.path.join(BASE, "pruebas", prueba, CARPETA_VACIAS, f"pag_{int(pagina):02d}.jpg")
     if not os.path.exists(origen):
         print(f"❌ No existe {origen}")
         return
-    shutil.move(origen, os.path.join(RAIZ, "pruebas", prueba, os.path.basename(origen)))
+    shutil.move(origen, os.path.join(BASE, "pruebas", prueba, os.path.basename(origen)))
     print(f"↩️  Prueba {prueba}, página {int(pagina):02d} devuelta: se enviará a la IA.")
 
 
 def main():
+    global BASE
     ap = argparse.ArgumentParser()
     ap.add_argument("--deshacer", action="store_true")
     ap.add_argument("--devolver", nargs=2, metavar=("PRUEBA", "PAGINA"))
+    ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json)")
     args = ap.parse_args()
+    for nombre, base, _ in lista_secciones(config(), args.seccion):
+        BASE = base
+        if args.devolver:
+            if os.path.isdir(os.path.join(base, "pruebas", args.devolver[0])):
+                devolver(*args.devolver)
+                return
+            continue
+        print(titulo_seccion(nombre))
+        filtrar(args)
     if args.devolver:
-        devolver(*args.devolver)
-        return
+        print(f"❌ No encontré la prueba {args.devolver[0]} en ninguna sección.")
+
+
+def filtrar(args):
     cfg = config().get("filtro", {})
     umbral = float(cfg.get("umbral_tinta", 0.5))
     sensibilidad = float(cfg.get("sensibilidad", 10))
@@ -147,7 +162,10 @@ def main():
         incisos = list(cargar_json(os.path.join(RAIZ, cfg_total["pauta"]))["incisos"])
     utiles = paginas_utiles(cfg_total, incisos)
 
-    pruebas = sorted(d for d in os.listdir(os.path.join(RAIZ, "pruebas")) if d.isdigit())
+    if not os.path.isdir(os.path.join(BASE, "pruebas")):
+        print("   (sin pruebas descargadas)")
+        return
+    pruebas = sorted(d for d in os.listdir(os.path.join(BASE, "pruebas")) if d.isdigit())
     if args.deshacer:
         deshacer(pruebas)
         return
@@ -156,7 +174,7 @@ def main():
         return
     deshacer(pruebas)  # partir siempre desde todas las páginas (por si se corre dos veces)
 
-    paginas = sorted({int(f[4:6]) for p in pruebas for f in os.listdir(os.path.join(RAIZ, "pruebas", p))
+    paginas = sorted({int(f[4:6]) for p in pruebas for f in os.listdir(os.path.join(BASE, "pruebas", p))
                       if f.startswith("pag_") and f.endswith(".jpg")})
     filas, apartadas = [], 0
     fuera = [n for n in paginas if n not in saltar and utiles is not None and n not in utiles]
@@ -166,7 +184,7 @@ def main():
     for num in paginas:
         if num in saltar or num in fuera:
             continue
-        rutas = {p: os.path.join(RAIZ, "pruebas", p, f"pag_{num:02d}.jpg") for p in pruebas}
+        rutas = {p: os.path.join(BASE, "pruebas", p, f"pag_{num:02d}.jpg") for p in pruebas}
         rutas = {p: r for p, r in rutas.items() if os.path.exists(r)}
         if len(rutas) < MIN_PRUEBAS:
             continue
@@ -177,13 +195,13 @@ def main():
             vacia = t < umbral
             filas.append([p, num, round(t, 2), "APARTADA" if vacia else "se envía"])
             if vacia:
-                destino = os.path.join(RAIZ, "pruebas", p, CARPETA_VACIAS)
+                destino = os.path.join(BASE, "pruebas", p, CARPETA_VACIAS)
                 os.makedirs(destino, exist_ok=True)
                 shutil.move(rutas[p], os.path.join(destino, os.path.basename(rutas[p])))
                 apartadas += 1
         print(f"  Página {num:02d}: {sum(1 for f in filas if f[1] == num and f[3] == 'APARTADA')} de {len(imgs)} apartadas")
 
-    with open(os.path.join(RAIZ, "filtro.csv"), "w", newline="", encoding="utf-8-sig") as f:
+    with open(os.path.join(BASE, "filtro.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["prueba", "pagina", "tinta", "decision"])
         w.writerows(sorted(filas, key=lambda x: (x[0], x[1])))
@@ -192,7 +210,7 @@ def main():
     print(f"\n✅ {apartadas} de {total} páginas apartadas en '{CARPETA_VACIAS}/' ({apartadas / total * 100:.0f}%). "
           f"Detalle en filtro.csv. Para revertir: python 1b_filtrar.py --deshacer")
     if pdf:
-        print(f"👀 REVISA {os.path.basename(pdf)}: ahí están todas las páginas que no se enviarán (portada incluida).\n"
+        print(f"👀 REVISA {os.path.relpath(pdf, RAIZ)}: ahí están todas las páginas que no se enviarán (portada incluida).\n"
               f"   Si ves escritura en alguna: python 1b_filtrar.py --devolver <prueba> <página>")
 
 

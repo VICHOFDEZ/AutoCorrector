@@ -6,7 +6,16 @@ Todos se escriben en la terminal de VS Code / Antigravity (PowerShell), **dentro
 cd "C:\Users\vicef\Downloads\UAI\AutoCorrector"      # ← cambia por la ruta de TU carpeta
 ```
 
-> `351428 351429` en los ejemplos = números de prueba. Si no pones números, el comando usa **todas** las pruebas de `pruebas/`.
+> `351428 351429` en los ejemplos = números de prueba. Si no pones números, el comando usa **todas** las pruebas.
+
+### Secciones
+Si en `config.json` → `emarking` → `secciones` pusiste varias secciones, **cada comando trabaja con todas** y deja cada una en su carpeta:
+```
+secciones/S1/pruebas/...   secciones/S1/resultados/...   secciones/S1/filtro_revision.pdf   secciones/S1/revision_claude.xlsx
+secciones/S2/...
+```
+Para trabajar con una sola, agrega `--seccion S1` (o varias: `--seccion S1,S3`) a cualquier comando.
+`2_corregir.py` manda **todas las secciones en el mismo lote** (no hay que esperar sección por sección).
 
 ---
 
@@ -25,7 +34,8 @@ cd "C:\Users\vicef\Downloads\UAI\AutoCorrector"      # ← cambia por la ruta de
 | `pauta` | Archivo de la pauta en `pautas/` | `"pautas/MAT109_P4.json"` |
 | `incisos_a_corregir` | Qué preguntas corregir | `["todos"]` · `["3a","3b"]` |
 | `paginas` | (Opcional) páginas de cada pregunta + hoja extra → solo se envían esas | `{"1":"2-5","2":"6-9","3":"10-13","extra":"21-24"}` · `{}` = todas |
-| `emarking.url_lista` | Página de eMarking con la lista de pruebas | la URL que ves en el navegador en esa página |
+| `emarking.secciones` | Una línea por sección con la URL de su lista de pruebas. Cada sección queda en su carpeta `secciones/<nombre>/` | `{"S1": "https://...", "S2": "https://..."}` |
+| `emarking.url_lista` | Solo si NO usas secciones: la URL de la lista de pruebas | la URL que ves en el navegador en esa página |
 | `ia.proveedor` | IA por defecto | `"claude"` · `"gemini"` |
 | `ia.claude.lectura` | Quién transcribe | `claude-sonnet-5-5` |
 | `ia.claude.control` | Segunda lectura (comparar) | `claude-haiku-5-5` |
@@ -40,8 +50,9 @@ cd "C:\Users\vicef\Downloads\UAI\AutoCorrector"      # ← cambia por la ruta de
 ## 2. Descargar desde WebC
 
 ```powershell
-python 1_descargar.py todas                # todas las pruebas de la lista (pide tu MoodleSession)
-python 1_descargar.py 351428 351429        # solo esas
+python 1_descargar.py todas                # todas las pruebas de todas las secciones (pide tu MoodleSession una vez)
+python 1_descargar.py todas --seccion S2   # solo la sección S2
+python 1_descargar.py 351428 351429 --seccion S1   # solo esas pruebas (con secciones, di de cuál)
 ```
 👉 Al terminar: **cierra sesión en WebC** (la cookie deja de servir).
 
@@ -49,7 +60,7 @@ python 1_descargar.py 351428 351429        # solo esas
 
 ```powershell
 python 1b_filtrar.py                       # aparta las vacías → revisa filtro_revision.pdf
-python 1b_filtrar.py --devolver 351399 16  # devuelve UNA página que tenía escritura
+python 1b_filtrar.py --devolver 351399 16  # devuelve UNA página que tenía escritura (la busca en todas las secciones)
 python 1b_filtrar.py --deshacer            # devuelve TODAS las páginas apartadas
 ```
 Si cambias `incisos_a_corregir` o `paginas`, vuelve a correr `python 1b_filtrar.py`.
@@ -57,7 +68,7 @@ Si cambias `incisos_a_corregir` o `paginas`, vuelve a correr `python 1b_filtrar.
 ## 4. Calibración (tus notas)
 
 ```powershell
-python exportar_mis_notas.py 351428 351429 351430 351431 351432   # lee tus notas de eMarking → calibracion.csv
+python exportar_mis_notas.py 351428 351429 351430 351431 351432   # lee tus notas de eMarking → calibracion.csv de su sección
 ```
 
 ## 5. Corregir con IA
@@ -94,7 +105,7 @@ Compara la hoja "Calibración" de los dos Excel. Después, para volver a Opus:
 ## 6. Armar el Excel
 
 ```powershell
-python 3_revisar.py                        # crea revision_claude.xlsx
+python 3_revisar.py                        # crea revision_claude.xlsx (con secciones: uno en cada carpeta de sección)
 python 3_revisar.py --ia gemini            # resultados de Gemini
 python 3_revisar.py --ia agente            # resultados del modo agente (Antigravity)
 ```
@@ -105,13 +116,14 @@ En la hoja **Revisión**: revisa amarillas/rojas + algunas verdes, ajusta `PUNTA
 ```powershell
 python 4_subir.py revision_claude.xlsx                 # SIMULACIÓN: muestra qué haría, no escribe nada
 python 4_subir.py revision_claude.xlsx --ejecutar      # escribe (pide confirmación por prueba)
+python 4_subir.py secciones/S1/revision_claude.xlsx    # con secciones: el Excel de esa sección
 ```
 Opciones: `--sin-confirmar` (no pregunta) · `--sobrescribir` (reemplaza incisos que ya tenían nota).
 👉 La primera vez, prueba con **1 sola prueba** (deja `SUBIR = SI` solo en esa). Al terminar: **cierra sesión en WebC**.
 
 ## 8. Ver el gasto
 
-Abre `costos.csv` (fecha, prueba, paso, modelo, tokens, costo en US$).
+Abre `costos.csv` (fecha, prueba, paso, modelo, tokens, costo en US$). Es uno solo para todas las secciones.
 
 ---
 
@@ -128,4 +140,4 @@ Abre `costos.csv` (fecha, prueba, paso, modelo, tokens, costo en US$).
 | Excel "encontramos un problema" | Cierra el Excel y vuelve a correr `python 3_revisar.py` |
 
 ## Lo que NUNCA se sube a GitHub ni se comparte
-`claves.json` · tu `MoodleSession` · `pruebas/` · `resultados/` · `revision_*.xlsx` · `calibracion.csv` · `costos.csv` · `filtro*.csv/pdf` (ya están en `.gitignore`).
+`claves.json` · tu `MoodleSession` · `pruebas/` · `resultados/` · `secciones/` · `revision_*.xlsx` · `calibracion.csv` · `costos.csv` · `filtro*.csv/pdf` (ya están en `.gitignore`).
