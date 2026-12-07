@@ -1,0 +1,58 @@
+{
+  "pauta": "pautas/MAT109_Examen.json",
+  "incisos_a_corregir": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "paginas": {
+    "_explicacion": "Opcional. Páginas de cada pregunta (ej. \"3\": \"10-13\") y de la hoja extra. Si una pregunta a corregir no está aquí, se envían todas las páginas. Para desactivarlo deja {}."
+  },
+  "ia": {
+    "proveedor": "claude",
+    "modelos": {
+      "gemini": "gemini-3.5-flash"
+    },
+    "doble_lectura": true,
+    "regla_niveles": "mas_alto",
+    "revisar_en_blanco": true,
+    "saltar_paginas": [
+      1
+    ],
+    "lado_max_imagen": 1700,
+    "claude": {
+      "lectura": {
+        "modelo": "claude-sonnet-5-5",
+        "esfuerzo": "medium"
+      },
+      "control": {
+        "modelo": "claude-haiku-5-5",
+        "esfuerzo": "medium"
+      },
+      "arbitro": {
+        "modelo": "claude-opus-5-5",
+        "esfuerzo": "medium"
+      },
+      "evaluacion": {
+        "modelo": "claude-opus-5-5",
+        "esfuerzo": "medium"
+      },
+      "umbral_coincidencia": 0.85
+    }
+  },
+  "emarking": {
+    "secciones": {
+      "_explicacion": "Una línea por sección: \"nombre\": \"URL de la página con la lista de pruebas de esa sección\". Si lo dejas vacío ({} salvo esta línea), se usa url_lista y todo queda en la carpeta principal.",
+      "S1": "PEGA_AQUI_LA_URL_DE_LA_LISTA_DE_LA_SECCION_1",
+      "S2": "PEGA_AQUI_LA_URL_DE_LA_LISTA_DE_LA_SECCION_2"
+    },
+    "url_lista": "PEGA_AQUI_LA_URL_DE_LA_PAGINA_CON_LA_LISTA_DE_PRUEBAS",
+    "desfase_pagina": 1,
+    "_desfase_explicacion": "eMarking numera las páginas corrido en 1 respecto a pag_XX.jpg (probado en el Examen: con 0 las marcas quedaban una página antes)."
+  },
+  "filtro": {
+    "umbral_tinta": 0.5,
+    "sensibilidad": 10
+  }
+}
