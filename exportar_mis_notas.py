@@ -1,0 +1,77 @@
+"""
+Lee desde eMarking las notas que TÚ pusiste a mano y arma calibracion.csv automáticamente.
+Sirve para comparar tu corrección con la de la IA (hoja "Calibración" del Excel de 3_revisar.py).
+
+    python exportar_mis_notas.py              → todas las pruebas que hay en la carpeta pruebas/
+    python exportar_mis_notas.py 100001 ...   → solo esas (cada una queda en la calibracion.csv de su sección)
+
+Por cada pregunta guarda: tu puntaje (ej. 6-2) y tu comentario.
+Las preguntas que no tienen nota en eMarking quedan como "sin corregir" y no se comparan.
+"""
+import csv
+import argparse
+import os
+
+from comun.emarking import clave_criterio, pedir_sesion
+from comun.reglas import RAIZ, config, formato_puntaje, lista_secciones, numeros_en, titulo_seccion
+
+
+def notas_de_prueba(info):
+    rubrica = info.get("rubric") or {}
+    filas = []
+    for c in (rubrica.values() if isinstance(rubrica, dict) else rubrica):
+        marcados = [n for n in c.get("levels", []) if int(n.get("commentid") or 0) > 0]
+        if marcados:
+            n = marcados[0]
+            puntaje = formato_puntaje(float(n["score"]), float(c.get("bonus") or 0))
+            comentario = (n.get("commenttext") or "").strip()
+        else:
+            puntaje, comentario = "sin corregir", ""
+        filas.append((clave_criterio(c.get("description", "")), puntaje, comentario))
+    return sorted(filas)
+
+
+def exportar(em, numeros, base):
+    total = corregidas = 0
+    ruta = os.path.join(base, "calibracion.csv")
+    with open(ruta, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["prueba", "inciso", "puntaje_humano", "comentario_humano"])
+        for i, n in enumerate(numeros, 1):
+            try:
+                filas = notas_de_prueba(em.info(n))
+            except Exception as e:
+                print(f"[{i}/{len(numeros)}] Prueba {n}: ❌ {e}")
+                continue
+            for inciso, puntaje, comentario in filas:
+                w.writerow([n, inciso, puntaje, comentario])
+                total += 1
+                corregidas += puntaje != "sin corregir"
+            print(f"[{i}/{len(numeros)}] Prueba {n}: " + "  ".join(f"{a}={b}" for a, b, _ in filas))
+    print(f"✅ {os.path.relpath(ruta, RAIZ)} listo: {corregidas} preguntas con tu nota (de {total}).")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("pruebas", nargs="*", type=int)
+    ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json)")
+    args = ap.parse_args()
+    secciones = lista_secciones(config(), args.seccion)
+    trabajo = []
+    for nombre, base, _ in secciones:
+        en_seccion = numeros_en(base)
+        numeros = [n for n in args.pruebas if n in en_seccion] if args.pruebas else en_seccion
+        if numeros:
+            trabajo.append((nombre, base, numeros))
+    faltan = [n for n in args.pruebas if not any(n in t[2] for t in trabajo)]
+    if faltan:
+        print(f"❌ Estas pruebas no están descargadas en ninguna sección: {faltan}. Descárgalas primero (1_descargar.py).")
+        return
+    em = pedir_sesion()
+    for nombre, base, numeros in trabajo:
+        print(titulo_seccion(nombre))
+        exportar(em, numeros, base)
+
+
+if __name__ == "__main__":
+    main()
