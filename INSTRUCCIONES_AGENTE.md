@@ -50,6 +50,8 @@ niveles vayan de menor a mayor y que cada descriptor sea coherente con la soluci
 Para cada prueba de la tanda, mira su `imagen` (y `imagen_extra` si existe) y sigue exactamente
 `prompts/transcribir.md`: copia literal, conserva errores, `[ilegible]` si dudas, no completes pasos.
 Si una respuesta parece vacía, usa `"estado": "en_blanco"`; si no la encuentras, `"no_encontrada"`.
+Las imágenes tienen más contraste y pueden mostrar **lápiz borrado** (trazos fantasma muy tenues): eso NO es
+respuesta. No lo transcribas; menciónalo solo en `notas_lectura`.
 
 ### Fase 2 — Evaluar (ahora sí con la pauta)
 Usa SOLO tu transcripción (no vuelvas a mirar la imagen) y sigue exactamente `prompts/evaluar.md` con la pauta
