@@ -1,5 +1,5 @@
 """
-PASO 1b — Apartar las páginas que probablemente están vacías (antes de Mathpix / la IA).
+PASO 1b — Apartar las páginas que probablemente están vacías (antes de la IA).
 
     python 1b_filtrar.py              → filtra todas las pruebas descargadas
     python 1b_filtrar.py --deshacer   → devuelve todas las páginas apartadas a su lugar
@@ -27,7 +27,8 @@ import shutil
 import numpy as np
 from PIL import Image, ImageFilter
 
-from comun.reglas import RAIZ, cargar_json, config, lista_secciones, paginas_utiles, titulo_seccion
+from comun.inicio import iniciar
+from comun.reglas import RAIZ, config, incisos_pedidos, lista_secciones, paginas_utiles, saltar_paginas, titulo_seccion
 
 BASE = RAIZ  # carpeta de la sección que se está filtrando
 
@@ -133,6 +134,7 @@ def devolver(prueba, pagina):
 
 def main():
     global BASE
+    iniciar()
     ap = argparse.ArgumentParser()
     ap.add_argument("--deshacer", action="store_true")
     ap.add_argument("--devolver", nargs=2, metavar=("PRUEBA", "PAGINA"))
@@ -155,11 +157,9 @@ def filtrar(args):
     cfg = config().get("filtro", {})
     umbral = float(cfg.get("umbral_tinta", 0.5))
     sensibilidad = float(cfg.get("sensibilidad", 10))
-    saltar = set(config()["ia"].get("saltar_paginas", [1]))
     cfg_total = config()
-    incisos = cfg_total["incisos_a_corregir"]
-    if incisos == ["todos"]:
-        incisos = list(cargar_json(os.path.join(RAIZ, cfg_total["pauta"]))["incisos"])
+    saltar = saltar_paginas(cfg_total)
+    incisos = incisos_pedidos(cfg_total)
     utiles = paginas_utiles(cfg_total, incisos)
 
     if not os.path.isdir(os.path.join(BASE, "pruebas")):

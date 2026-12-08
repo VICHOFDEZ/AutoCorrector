@@ -1,8 +1,8 @@
 """
 PASO 4 — Subir a eMarking lo que aprobaste en el Excel.
 
-    python 4_subir.py revision_gemini.xlsx              → SIMULACIÓN: muestra qué haría, no escribe nada
-    python 4_subir.py revision_gemini.xlsx --ejecutar   → escribe en eMarking (pide confirmación por prueba)
+    python 4_subir.py secciones/SG1/revision_agente_p3.xlsx → SIMULACIÓN: muestra qué haría, no escribe nada
+    python 4_subir.py secciones/SG1/revision_agente_p3.xlsx --ejecutar → escribe en eMarking (pide confirmación por prueba)
     Opciones: --sin-confirmar (no pregunta)  --sobrescribir (reemplaza incisos que ya tenían nota)
 
 Solo sube filas con SUBIR = SI. El PUNTAJE FINAL se escribe así:
@@ -20,6 +20,7 @@ from datetime import datetime
 from openpyxl import load_workbook
 
 from comun.emarking import criterios, pedir_sesion
+from comun.inicio import iniciar, recordar_cerrar_sesion
 from comun.reglas import RAIZ, config, leer_puntaje
 
 _PLANTILLAS = {}
@@ -101,6 +102,7 @@ def leer_excel(ruta):
 
 
 def main():
+    iniciar()
     ap = argparse.ArgumentParser()
     ap.add_argument("excel")
     ap.add_argument("--ejecutar", action="store_true")
@@ -208,6 +210,7 @@ def main():
                     print(f"   ❌ {f['inciso']}: {e}")
                     anotar(f, "ERROR", str(e))
     print(f"\nRegistro en {os.path.basename(ruta_log)}")
+    recordar_cerrar_sesion()
     if not args.ejecutar:
         print("Era una simulación. Si todo se ve bien, repite con --ejecutar")
 

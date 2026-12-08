@@ -28,8 +28,28 @@ def cargar_json(ruta):
         return json.load(f)
 
 
+def _mezclar(base, encima):
+    salida = dict(base)
+    for k, v in encima.items():
+        salida[k] = _mezclar(salida[k], v) if isinstance(v, dict) and isinstance(salida.get(k), dict) else v
+    return salida
+
+
 def config():
-    return cargar_json(os.path.join(RAIZ, "config.json"))
+    """config.json + el perfil activo (perfiles/<perfil>.json), que manda sobre lo general.
+    Un perfil guarda lo propio de UNA evaluación: pauta, incisos_a_corregir, paginas y emarking.secciones."""
+    cfg = cargar_json(os.path.join(RAIZ, "config.json"))
+    perfil = os.environ.get("AUTOCORRECTOR_PERFIL") or cfg.get("perfil")
+    if perfil:
+        ruta = os.path.join(RAIZ, "perfiles", f"{perfil}.json")
+        if not os.path.exists(ruta):
+            disponibles = sorted(f[:-5] for f in os.listdir(os.path.join(RAIZ, "perfiles")) if f.endswith(".json")) \
+                if os.path.isdir(os.path.join(RAIZ, "perfiles")) else []
+            raise SystemExit(f"❌ config.json dice \"perfil\": \"{perfil}\", pero no existe perfiles/{perfil}.json. "
+                             f"Perfiles disponibles: {', '.join(disponibles) or '(ninguno)'}")
+        cfg = _mezclar(cfg, {k: v for k, v in cargar_json(ruta).items() if not k.startswith("_")})
+        cfg["perfil"] = perfil
+    return cfg
 
 
 def lista_secciones(cfg, pedido=None):
@@ -49,6 +69,19 @@ def lista_secciones(cfg, pedido=None):
         raise SystemExit(f"❌ Estas secciones no están en config.json → emarking → secciones: {faltan}. "
                          f"Las que hay: {list(tabla)}")
     return [(x, os.path.join(RAIZ, "secciones", x), tabla[x]) for x in nombres]
+
+
+def saltar_paginas(cfg):
+    """Páginas que nunca se miran (portada). Van en el perfil; antes estaban en config.json → ia."""
+    return set(cfg.get("saltar_paginas", cfg.get("ia", {}).get("saltar_paginas", [1])))
+
+
+def incisos_pedidos(cfg, pauta=None):
+    incisos = [str(i).lower() for i in cfg["incisos_a_corregir"]]
+    if incisos == ["todos"]:
+        pauta = pauta or cargar_json(os.path.join(RAIZ, cfg["pauta"]))
+        incisos = list(pauta["incisos"])
+    return incisos
 
 
 def numeros_en(base):
@@ -95,15 +128,32 @@ def _norm(texto):
     return re.sub(r"[^0-9a-záéíóúñ=+\-*/^().,<>|]", "", t)
 
 
-def evidencia_existe(cita, transcripcion):
-    """True si la cita (o al menos el 80% de ella, contiguo) aparece en la transcripción."""
-    c, t = _norm(cita), _norm(transcripcion)
+# Saltos de línea que la IA escribe como texto "\\n" (y no como salto real) al copiar la evidencia.
+# No toca comandos LaTeX que empiezan con \\n (\\neg, \\neq, \\notin, \\nabla...).
+_SALTO_LITERAL = re.compile(r"\\n(?!(?:eg|eq|e\b|otin|ot\b|abla|u\b|i\b|exists|ewline|mid|parallel|subseteq)(?![a-z]))")
+
+
+def _cita_en(c, t):
     if not c:
         return False
     if c in t:
         return True
     m = SequenceMatcher(None, c, t, autojunk=False).find_longest_match(0, len(c), 0, len(t))
     return m.size >= 0.8 * len(c)
+
+
+def evidencia_existe(cita, transcripcion):
+    """True si la cita (o al menos el 80% de ella, contiguo) aparece en la transcripción.
+    Si la cita trae saltos de línea escritos como texto ("\\n"), también prueba quitándolos."""
+    t = _norm(transcripcion)
+    if _cita_en(_norm(cita), t):
+        return True
+    limpia = _SALTO_LITERAL.sub("\n", str(cita))
+    if limpia != str(cita) and _cita_en(_norm(limpia), t):
+        return True
+    # Cita de varias líneas: vale si cada línea aparece en la transcripción.
+    lineas = [l for l in re.split(r"\n", limpia) if _norm(l)]
+    return len(lineas) > 1 and all(_cita_en(_norm(l), t) for l in lineas)
 
 
 def similitud(a, b):
