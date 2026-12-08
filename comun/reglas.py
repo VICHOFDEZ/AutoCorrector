@@ -95,15 +95,32 @@ def _norm(texto):
     return re.sub(r"[^0-9a-záéíóúñ=+\-*/^().,<>|]", "", t)
 
 
-def evidencia_existe(cita, transcripcion):
-    """True si la cita (o al menos el 80% de ella, contiguo) aparece en la transcripción."""
-    c, t = _norm(cita), _norm(transcripcion)
+# Saltos de línea que la IA escribe como texto "\\n" (y no como salto real) al copiar la evidencia.
+# No toca comandos LaTeX que empiezan con \\n (\\neg, \\neq, \\notin, \\nabla...).
+_SALTO_LITERAL = re.compile(r"\\n(?!(?:eg|eq|e\b|otin|ot\b|abla|u\b|i\b|exists|ewline|mid|parallel|subseteq)(?![a-z]))")
+
+
+def _cita_en(c, t):
     if not c:
         return False
     if c in t:
         return True
     m = SequenceMatcher(None, c, t, autojunk=False).find_longest_match(0, len(c), 0, len(t))
     return m.size >= 0.8 * len(c)
+
+
+def evidencia_existe(cita, transcripcion):
+    """True si la cita (o al menos el 80% de ella, contiguo) aparece en la transcripción.
+    Si la cita trae saltos de línea escritos como texto ("\\n"), también prueba quitándolos."""
+    t = _norm(transcripcion)
+    if _cita_en(_norm(cita), t):
+        return True
+    limpia = _SALTO_LITERAL.sub("\n", str(cita))
+    if limpia != str(cita) and _cita_en(_norm(limpia), t):
+        return True
+    # Cita de varias líneas: vale si cada línea aparece en la transcripción.
+    lineas = [l for l in re.split(r"\n", limpia) if _norm(l)]
+    return len(lineas) > 1 and all(_cita_en(_norm(l), t) for l in lineas)
 
 
 def similitud(a, b):

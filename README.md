@@ -99,3 +99,17 @@ Reglas de corrección (calibradas con un ayudante): copiar el enunciado o los da
 - **Modo agente** (sin API, con Antigravity): ver `INSTRUCCIONES_AGENTE.md`. Es mucho más lento.
 - **Gemini por API**: `python 2_corregir.py --ia gemini` (una prueba a la vez).
 - Problemas frecuentes: "¿Expiró la sesión?" → vuelve a copiar `MoodleSession` · "Falta la API key" → el archivo debe llamarse `claves.json` · error 404 de modelo → revisa el nombre en `config.json` · lote "en proceso" → espera y vuelve a correr el comando.
+
+## Licencia y uso
+
+© 2026 Vicente Fernández Fonseca — **Todos los derechos reservados.** Desarrollado con apoyo de Claude (Anthropic).
+
+Este repositorio usa una licencia propia, **Custom Non-Commercial & Responsible Use License** (ver [`LICENSE`](LICENSE)). En resumen:
+
+- ✅ **Puedes** verlo, descargarlo, estudiarlo y modificarlo para uso personal, aprendizaje o portafolio, manteniendo el aviso de autoría.
+- ❌ **No puedes** venderlo, sublicenciarlo ni usarlo en productos o servicios con fines de lucro.
+- 🏫 **Instituciones** (universidades, colegios, facultades, empresas u organismos públicos), y quienes corrijan en su nombre, necesitan **autorización previa y por escrito** del autor, aunque no tengan fines de lucro.
+- 🧑‍🏫 **Uso responsable:** está prohibido usarlo para corregir evaluaciones a escala institucional o para reemplazar a ayudantes y docentes sin que una persona revise y apruebe cada nota antes de publicarla.
+- ⚠️ Se entrega **"tal cual"**, sin garantías. Quien publica una nota es responsable de revisarla.
+
+Para pedir autorización, escribe al autor a través de GitHub ([VICHOFDEZ](https://github.com/VICHOFDEZ)).

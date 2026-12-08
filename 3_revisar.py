@@ -4,6 +4,9 @@ PASO 3 — Armar el Excel de revisión.
     python 3_revisar.py                → usa la IA de config.json
     python 3_revisar.py --ia claude    → resultados de Claude
     python 3_revisar.py --ia agente    → resultados del modo agente (Antigravity / Claude Code)
+    python 3_revisar.py --ia agente --solo-mejoras
+        → cuando la profe YA corrigió: usa calibracion.csv (notas actuales de eMarking) y deja SUBIR = SI
+          solo donde la IA da MÁS puntos que la nota actual. Agrega la columna NOTA ACTUAL.
 
 Crea revision_<ia>.xlsx con:
   - Hoja "Revisión": una fila por prueba e inciso. Revisas, corriges si hace falta y marcas SUBIR = SI.
@@ -80,17 +83,44 @@ def ajustar(ws, anchos):
     ws.auto_filter.ref = ws.dimensions
 
 
-def hoja_revision(wb, filas):
+def notas_actuales(base):
+    """{(prueba, inciso): nota} desde calibracion.csv (incluye 'sin corregir')."""
+    ruta = os.path.join(base, "calibracion.csv")
+    if not os.path.exists(ruta):
+        return None
+    with open(ruta, encoding="utf-8-sig") as f:
+        return {(int(x["prueba"]), x["inciso"].strip().lower()): x["puntaje_humano"].strip()
+                for x in csv.DictReader(f, delimiter=";") if x.get("prueba", "").strip().isdigit()}
+
+
+def es_mejora(puntaje_ia, nota):
+    """True si la IA da más que la nota actual (o la nota está sin corregir)."""
+    ip = leer_puntaje(puntaje_ia)
+    if ip is None:
+        return False
+    hp = leer_puntaje(nota) if nota else None
+    return hp is None or sum(ip) > sum(hp) + 1e-6
+
+
+def hoja_revision(wb, filas, actuales=None):
     ws = wb.active
     ws.title = "Revisión"
     anexar(ws, ["Prueba", "Inciso", "Estado", "Alertas", "Puntaje IA", "Comentario IA", "Páginas",
-               "Transcripción", "PUNTAJE FINAL (nivel±ajuste, ej. 4, 6-1, 0+1)", "COMENTARIO FINAL", "SUBIR"])
+               "Transcripción", "PUNTAJE FINAL (nivel±ajuste, ej. 4, 6-1, 0+1)", "COMENTARIO FINAL", "SUBIR"]
+           + (["NOTA ACTUAL (eMarking)"] if actuales is not None else []))
     for r in filas:
         puntaje_ia = formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else ""
+        subir = "SI" if r["estado"] == "OK" else "NO"
+        extra = []
+        if actuales is not None:
+            nota = actuales.get((r["prueba"], r["inciso"]), "sin corregir")
+            # mejora con alertas: no se sube sola, queda marcada para que la revises
+            subir = ("SI" if r["estado"] == "OK" else "REVISAR") if es_mejora(puntaje_ia, nota) else "NO"
+            extra = [nota]
         anexar(ws, [r["prueba"], r["inciso"], r["estado"], "\n".join(ALERTAS[a] for a in r["alertas"]),
                    puntaje_ia, r["comentario"], ", ".join(map(str, r["paginas"])), r["transcripcion"],
                    "" if "ILEGIBLE" in r["alertas"] else puntaje_ia,  # ilegible: nunca se precarga nota
-                   r["comentario"], "SI" if r["estado"] == "OK" else "NO"])
+                   r["comentario"], subir] + extra)
         fila = ws.max_row
         ws.cell(fila, 1).hyperlink = f"{BASE}/mod/emarking/marking/index.php?id={r['prueba']}"
         ws.cell(fila, 1).font = Font(color="0563C1", underline="single")
@@ -105,7 +135,7 @@ def hoja_revision(wb, filas):
     dv = DataValidation(type="list", formula1='"SI,NO"', allow_blank=False)
     ws.add_data_validation(dv)
     dv.add(f"K2:K{max(2, ws.max_row)}")
-    ajustar(ws, {"A": 10, "B": 7, "C": 10, "D": 28, "E": 9, "F": 40, "G": 9, "H": 60, "I": 11, "J": 40, "K": 8})
+    ajustar(ws, {"A": 10, "B": 7, "C": 10, "D": 28, "E": 9, "F": 40, "G": 9, "H": 60, "I": 11, "J": 40, "K": 8, "L": 12})
 
 
 def hoja_detalle(wb, filas):
@@ -202,6 +232,8 @@ def main():
     global BASE
     ap = argparse.ArgumentParser()
     ap.add_argument("--ia", help="gemini, claude o agente")
+    ap.add_argument("--solo-mejoras", action="store_true",
+                    help="la profe ya corrigió: SUBIR = SI solo donde la IA da más que la nota actual")
     ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json); un Excel por sección")
     args = ap.parse_args()
     cfg = config()
@@ -216,8 +248,14 @@ def main():
             continue
         filas = resultados(carpeta, pauta, cfg["ia"].get("revisar_en_blanco", True),
                            cfg["ia"].get("regla_niveles", "mas_alto"))
+        actuales = None
+        if args.solo_mejoras:
+            actuales = notas_actuales(base)
+            if actuales is None:
+                print(f"❌ --solo-mejoras necesita calibracion.csv. Corre: python exportar_mis_notas.py --seccion {nombre}")
+                continue
         wb = Workbook()
-        hoja_revision(wb, filas)
+        hoja_revision(wb, filas, actuales)
         hoja_detalle(wb, filas)
         calib = hoja_calibracion(wb, filas)
         hoja_filtro(wb)
@@ -226,6 +264,13 @@ def main():
         rel = os.path.relpath(ruta, RAIZ)
         ok = sum(r["estado"] == "OK" for r in filas)
         print(f"✅ {rel}: {len(filas)} filas — {ok} OK, {len(filas) - ok} para REVISAR.")
+        if actuales is not None:
+            mejoras = [r for r in filas if es_mejora(
+                formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else "",
+                actuales.get((r["prueba"], r["inciso"]), "sin corregir"))]
+            sube = sum(r["estado"] == "OK" for r in mejoras)
+            print(f"⬆️  Solo mejoras: {sube} filas con SUBIR = SI y {len(mejoras) - sube} con SUBIR = REVISAR "
+                  f"(mejoras con alertas: revísalas y cámbialas a SI o NO). Para subirlas usa --sobrescribir.")
         if calib:
             print(f"🎯 Calibración: la IA coincide contigo en {calib[0]} de {calib[1]} incisos.")
         print(f"   Revísalo y luego: python 4_subir.py {rel}")

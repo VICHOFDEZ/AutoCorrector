@@ -1,0 +1,307 @@
+AutoCorrector — Custom Non-Commercial & Responsible Use License
+Licencia Personalizada de Uso No Comercial y Responsable
+
+Copyright (c) 2026 Vicente Fernández Fonseca
+Todos los derechos reservados. / All rights reserved.
+
+Versión 1.0 — diciembre de 2026
+
+La versión en español es la versión oficial. La traducción al inglés se incluye
+solo como referencia; en caso de diferencia, prevalece la versión en español.
+The Spanish version is the official one. The English translation is provided for
+reference only; in case of any discrepancy, the Spanish version prevails.
+
+===============================================================================
+VERSIÓN EN ESPAÑOL (OFICIAL)
+===============================================================================
+
+1. DEFINICIONES
+
+  "Autor": Vicente Fernández Fonseca, titular de todos los derechos sobre el
+  Software.
+
+  "Software": el código fuente, scripts, documentación, pautas de ejemplo,
+  instrucciones y demás archivos de este repositorio, incluidas sus versiones
+  anteriores y futuras.
+
+  "Obra Derivada": cualquier modificación, adaptación, traducción o trabajo
+  basado total o parcialmente en el Software.
+
+  "Usted": la persona natural que accede al Software o lo utiliza.
+
+  "Uso Personal": el uso que hace una persona natural, a título individual, para
+  aprendizaje, estudio, investigación personal, experimentación o para mostrarlo
+  en su portafolio.
+
+  "Uso Comercial": cualquier uso que busque, directa o indirectamente, una
+  ventaja económica, incluyendo vender, licenciar, sublicenciar, arrendar o
+  cobrar por el Software o por una Obra Derivada, o integrarlos en un producto o
+  servicio con fines de lucro.
+
+  "Institución": cualquier persona jurídica u organismo, con o sin fines de
+  lucro, incluyendo universidades, institutos, colegios, facultades,
+  departamentos académicos, empresas, fundaciones y organismos públicos.
+
+  "Uso Institucional": el uso del Software por una Institución, o por una persona
+  que actúa en su nombre, por encargo suyo o dentro de sus procesos oficiales
+  (por ejemplo, para corregir evaluaciones de cursos de esa Institución).
+
+2. RESERVA DE DERECHOS
+
+  Salvo lo que esta licencia permite de forma expresa, el Autor se reserva todos
+  los derechos sobre el Software. Ningún derecho se entiende concedido de forma
+  implícita.
+
+3. PERMISOS (USO PERSONAL NO COMERCIAL)
+
+  Siempre que cumpla con todas las condiciones de esta licencia, el Autor le
+  concede un permiso personal, gratuito, no exclusivo, intransferible y revocable
+  para:
+
+  a) ver, descargar y estudiar el Software;
+  b) modificarlo y crear Obras Derivadas para su Uso Personal; y
+  c) mostrar el Software o sus Obras Derivadas en su portafolio, sin fines
+     comerciales.
+
+  Si el Software está publicado en GitHub, también puede hacer "fork" dentro de
+  GitHub en la medida que lo exigen los Términos de Servicio de GitHub. Esto no
+  amplía los demás permisos de esta licencia.
+
+4. CONDICIONES
+
+  a) Atribución obligatoria. Debe conservar intacto este archivo LICENSE y el
+     aviso "Copyright (c) 2026 Vicente Fernández Fonseca" en toda copia u Obra
+     Derivada, e indicar claramente que el original fue creado por el Autor y qué
+     cambios hizo usted.
+
+  b) Sin Uso Comercial. Queda estrictamente prohibido cualquier Uso Comercial del
+     Software o de sus Obras Derivadas.
+
+  c) Sin redistribución con otra licencia. Si comparte el Software o una Obra
+     Derivada, debe hacerlo bajo esta misma licencia y sin costo. No puede
+     sublicenciarlo ni cambiar sus términos.
+
+  d) Cumplimiento de la ley y de las normas de la plataforma. Debe cumplir la
+     legislación aplicable, en especial la de protección de datos personales, y
+     los términos de uso de las plataformas con las que interactúa el Software
+     (por ejemplo, eMarking/Moodle de su institución).
+
+5. RESTRICCIÓN INSTITUCIONAL
+
+  Aunque no tenga fines de lucro, queda prohibido todo Uso Institucional sin la
+  autorización previa, expresa y por escrito del Autor. Esto incluye, entre otros,
+  el uso por universidades, colegios, facultades, empresas u organismos públicos,
+  y el uso que hagan profesores, ayudantes o funcionarios para corregir
+  evaluaciones de los cursos de una Institución.
+
+  La autorización puede pedirse escribiendo al Autor. Solo es válida si consta
+  por escrito (un correo electrónico basta), y puede tener las condiciones y
+  limitaciones que el Autor determine.
+
+6. USO RESPONSABLE
+
+  Esta licencia no permite, en ningún caso, los usos descritos en el Anexo A
+  ("Usos Prohibidos"), aunque se cumplan todas las demás condiciones. Estas
+  restricciones se aplican también a toda Obra Derivada, y quien comparta el
+  Software o una Obra Derivada debe transmitirlas.
+
+7. SIN GARANTÍAS
+
+  EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O
+  IMPLÍCITAS, INCLUIDAS LAS DE COMERCIABILIDAD, IDONEIDAD PARA UN FIN
+  DETERMINADO, EXACTITUD DE LAS CORRECCIONES Y NO INFRACCIÓN.
+
+8. LIMITACIÓN DE RESPONSABILIDAD
+
+  EN LA MEDIDA MÁXIMA PERMITIDA POR LA LEY, EL AUTOR NO SERÁ RESPONSABLE DE
+  NINGÚN DAÑO, RECLAMO O PERJUICIO DERIVADO DEL USO O DE LA IMPOSIBILIDAD DE USAR
+  EL SOFTWARE, INCLUIDOS LOS ERRORES EN PUNTAJES O CALIFICACIONES, LA PÉRDIDA DE
+  DATOS O LA EXPOSICIÓN DE CREDENCIALES. TODA CALIFICACIÓN PRODUCIDA CON AYUDA
+  DEL SOFTWARE ES DE EXCLUSIVA RESPONSABILIDAD DE QUIEN LA REVISA Y LA PUBLICA.
+
+9. TÉRMINO
+
+  Los permisos de esta licencia terminan automáticamente si usted incumple
+  cualquiera de sus condiciones. Al terminar, debe dejar de usar el Software y
+  eliminar las copias y Obras Derivadas que tenga. Si corrige el incumplimiento
+  dentro de los 30 días siguientes a ser notificado por el Autor, este podrá, a
+  su sola discreción, restablecer los permisos.
+
+10. LEY APLICABLE
+
+  Esta licencia se rige por las leyes de la República de Chile.
+
+11. CONTACTO
+
+  Para pedir autorizaciones o hacer consultas sobre esta licencia, contacte al
+  Autor a través de su perfil de GitHub (VICHOFDEZ).
+
+-------------------------------------------------------------------------------
+ANEXO A — USOS PROHIBIDOS
+-------------------------------------------------------------------------------
+
+Queda prohibido usar el Software o cualquier Obra Derivada para:
+
+  1. Automatizar la corrección o evaluación de pruebas, controles, exámenes u
+     otras evaluaciones académicas a escala institucional, es decir, como sistema
+     o proceso de una Institución para corregir cursos, secciones o carreras.
+
+  2. Reemplazar, total o parcialmente, el trabajo remunerado de ayudantes
+     correctores, docentes u otro personal académico sin que una persona revise y
+     apruebe directamente cada calificación antes de publicarla.
+
+  3. Publicar calificaciones o comentarios generados por el Software sin revisión
+     humana previa.
+
+  4. Recopilar, almacenar, compartir o tratar datos personales de estudiantes
+     (nombres, RUT, correos, respuestas, calificaciones) para fines distintos de
+     la corrección que se está realizando, o sin respetar la legislación de
+     protección de datos aplicable.
+
+  5. Saltarse, desactivar o eludir los controles de seguridad, autenticación o
+     términos de uso de eMarking, Moodle u otras plataformas.
+
+===============================================================================
+ENGLISH VERSION (REFERENCE TRANSLATION)
+===============================================================================
+
+1. DEFINITIONS
+
+  "Author": Vicente Fernández Fonseca, owner of all rights in the Software.
+
+  "Software": the source code, scripts, documentation, sample rubrics,
+  instructions and other files in this repository, including past and future
+  versions.
+
+  "Derivative Work": any modification, adaptation, translation or work based in
+  whole or in part on the Software.
+
+  "You": the individual who accesses or uses the Software.
+
+  "Personal Use": use by an individual, on their own behalf, for learning,
+  study, personal research, experimentation or to show in their portfolio.
+
+  "Commercial Use": any use that seeks, directly or indirectly, a financial
+  advantage, including selling, licensing, sublicensing, renting or charging for
+  the Software or a Derivative Work, or integrating them into a for-profit
+  product or service.
+
+  "Institution": any legal entity or body, whether for-profit or not, including
+  universities, institutes, schools, faculties, academic departments, companies,
+  foundations and public bodies.
+
+  "Institutional Use": use of the Software by an Institution, or by a person
+  acting on its behalf, at its request or within its official processes (for
+  example, to grade assessments for that Institution's courses).
+
+2. RESERVATION OF RIGHTS
+
+  Except as expressly permitted by this license, the Author reserves all rights
+  in the Software. No rights are granted by implication.
+
+3. PERMISSIONS (NON-COMMERCIAL PERSONAL USE)
+
+  Provided you comply with all conditions of this license, the Author grants you
+  a personal, free, non-exclusive, non-transferable and revocable permission to:
+
+  a) view, download and study the Software;
+  b) modify it and create Derivative Works for your Personal Use; and
+  c) show the Software or your Derivative Works in your portfolio, for
+     non-commercial purposes.
+
+  If the Software is published on GitHub, you may also fork it within GitHub to
+  the extent required by GitHub's Terms of Service. This does not extend the
+  other permissions of this license.
+
+4. CONDITIONS
+
+  a) Mandatory attribution. You must keep this LICENSE file and the notice
+     "Copyright (c) 2026 Vicente Fernández Fonseca" intact in every copy or
+     Derivative Work, and clearly state that the original was created by the
+     Author and what changes you made.
+
+  b) No Commercial Use. Any Commercial Use of the Software or its Derivative
+     Works is strictly prohibited.
+
+  c) No redistribution under other terms. If you share the Software or a
+     Derivative Work, you must do so under this same license and free of charge.
+     You may not sublicense it or change its terms.
+
+  d) Compliance with law and platform rules. You must comply with applicable
+     law, especially personal data protection law, and with the terms of use of
+     the platforms the Software interacts with (for example, your institution's
+     eMarking/Moodle).
+
+5. INSTITUTIONAL RESTRICTION
+
+  Even if it is not for profit, any Institutional Use is prohibited without the
+  Author's prior, express, written authorization. This includes, among others,
+  use by universities, schools, faculties, companies or public bodies, and use by
+  professors, teaching assistants or staff to grade assessments for an
+  Institution's courses.
+
+  Authorization may be requested by writing to the Author. It is only valid if
+  given in writing (an email is enough), and may be subject to any conditions and
+  limitations the Author sets.
+
+6. RESPONSIBLE USE
+
+  This license never permits the uses described in Annex A ("Prohibited Uses"),
+  even if all other conditions are met. These restrictions also apply to every
+  Derivative Work, and anyone who shares the Software or a Derivative Work must
+  pass them on.
+
+7. NO WARRANTY
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+  PURPOSE, ACCURACY OF GRADING AND NON-INFRINGEMENT.
+
+8. LIMITATION OF LIABILITY
+
+  TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHOR SHALL NOT BE LIABLE FOR ANY
+  DAMAGE, CLAIM OR LOSS ARISING FROM THE USE OF, OR INABILITY TO USE, THE
+  SOFTWARE, INCLUDING ERRORS IN SCORES OR GRADES, LOSS OF DATA OR EXPOSURE OF
+  CREDENTIALS. ANY GRADE PRODUCED WITH THE HELP OF THE SOFTWARE IS THE SOLE
+  RESPONSIBILITY OF THE PERSON WHO REVIEWS AND PUBLISHES IT.
+
+9. TERMINATION
+
+  The permissions of this license terminate automatically if you breach any of
+  its conditions. Upon termination, you must stop using the Software and delete
+  all copies and Derivative Works in your possession. If you cure the breach
+  within 30 days of being notified by the Author, the Author may, at their sole
+  discretion, reinstate the permissions.
+
+10. GOVERNING LAW
+
+  This license is governed by the laws of the Republic of Chile.
+
+11. CONTACT
+
+  To request authorizations or ask about this license, contact the Author
+  through their GitHub profile (VICHOFDEZ).
+
+-------------------------------------------------------------------------------
+ANNEX A — PROHIBITED USES
+-------------------------------------------------------------------------------
+
+You may not use the Software or any Derivative Work to:
+
+  1. Automate the grading or evaluation of tests, quizzes, exams or other
+     academic assessments at institutional scale, that is, as a system or
+     process of an Institution to grade courses, sections or programs.
+
+  2. Replace, in whole or in part, the paid work of grading assistants,
+     teachers or other academic staff without a person directly reviewing and
+     approving each grade before it is published.
+
+  3. Publish grades or comments generated by the Software without prior human
+     review.
+
+  4. Collect, store, share or process students' personal data (names, national
+     ID numbers, emails, answers, grades) for purposes other than the grading
+     being performed, or without complying with applicable data protection law.
+
+  5. Bypass, disable or circumvent the security controls, authentication or
+     terms of use of eMarking, Moodle or other platforms.

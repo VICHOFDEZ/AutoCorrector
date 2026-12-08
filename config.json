@@ -7,7 +7,13 @@
     "4"
   ],
   "paginas": {
-    "_explicacion": "Opcional. Páginas de cada pregunta (ej. \"3\": \"10-13\") y de la hoja extra. Si una pregunta a corregir no está aquí, se envían todas las páginas. Para desactivarlo deja {}."
+    "_explicacion": "Opcional. Páginas de cada pregunta (ej. \"3\": \"10-13\") y de la hoja extra. Si una pregunta a corregir no está aquí, se envían todas las páginas. Para desactivarlo deja {}.",
+    "_examen": "Página 2 = portada; la pregunta k está en la página 2k+2 y su reverso en la siguiente (impar).",
+    "1": "3-5",
+    "2": "6-7",
+    "3": "8-9",
+    "4": "10-11",
+    "extra": ""
   },
   "ia": {
     "proveedor": "claude",
@@ -44,8 +50,9 @@
   "emarking": {
     "secciones": {
       "_explicacion": "Una línea por sección: \"nombre\": \"URL de la página con la lista de pruebas de esa sección\". Si lo dejas vacío ({} salvo esta línea), se usa url_lista y todo queda en la carpeta principal.",
-      "S1": "PEGA_AQUI_LA_URL_DE_LA_LISTA_DE_LA_SECCION_1",
-      "S2": "PEGA_AQUI_LA_URL_DE_LA_LISTA_DE_LA_SECCION_2"
+      "SG1": "https://webc.uai.cl/mod/emarking/view.php?id=857179",
+      "SG2": "https://webc.uai.cl/mod/emarking/view.php?id=857180",
+      "SG3": "https://webc.uai.cl/mod/emarking/view.php?id=857181"
     },
     "url_lista": "PEGA_AQUI_LA_URL_DE_LA_PAGINA_CON_LA_LISTA_DE_PRUEBAS",
     "desfase_pagina": 1,
