@@ -1,65 +1,30 @@
 {
-  "pauta": "pautas/MAT109_Examen.json",
-  "incisos_a_corregir": [
-    "1",
-    "2",
-    "3",
-    "4"
-  ],
-  "paginas": {
-    "_explicacion": "Opcional. Páginas de cada pregunta (ej. \"3\": \"10-13\") y de la hoja extra. Si una pregunta a corregir no está aquí, se envían todas las páginas. Para desactivarlo deja {}.",
-    "_examen": "Página 2 = portada; la pregunta k está en la página 2k+2 y su reverso en la siguiente (impar).",
-    "1": "3-5",
-    "2": "6-7",
-    "3": "8-9",
-    "4": "10-11",
-    "extra": ""
-  },
+  "_explicacion": "Configuración general. Lo propio de cada evaluación (pauta, preguntas, páginas, secciones) va en perfiles/<nombre>.json; aquí eliges cuál usar.",
+  "perfil": "ejemplo",
   "ia": {
-    "proveedor": "claude",
-    "modelos": {
-      "gemini": "gemini-3.5-flash"
-    },
-    "doble_lectura": true,
-    "regla_niveles": "mas_alto",
+    "_herramienta": "Con qué corriges: claude, antigravity u otra. Solo cambia las instrucciones que te muestra el programa.",
+    "herramienta": "claude",
     "revisar_en_blanco": true,
-    "saltar_paginas": [
-      1
-    ],
-    "lado_max_imagen": 1700,
-    "claude": {
-      "lectura": {
-        "modelo": "claude-sonnet-5-5",
-        "esfuerzo": "medium"
-      },
-      "control": {
-        "modelo": "claude-haiku-5-5",
-        "esfuerzo": "medium"
-      },
-      "arbitro": {
-        "modelo": "claude-opus-5-5",
-        "esfuerzo": "medium"
-      },
-      "evaluacion": {
-        "modelo": "claude-opus-5-5",
-        "esfuerzo": "medium"
-      },
-      "umbral_coincidencia": 0.85
-    }
+    "regla_niveles": "mas_alto",
+    "umbral_coincidencia": 0.85,
+    "tamano_tanda": 10
+  },
+  "imagenes": {
+    "_explicacion": "procesar: gris + más contraste (página completa, sin recortar). lado: px del lado largo. juntar_reverso: hoja y reverso en una sola imagen.",
+    "procesar": true,
+    "lado": 1400,
+    "juntar_reverso": true
   },
   "emarking": {
-    "secciones": {
-      "_explicacion": "Una línea por sección: \"nombre\": \"URL de la página con la lista de pruebas de esa sección\". Si lo dejas vacío ({} salvo esta línea), se usa url_lista y todo queda en la carpeta principal.",
-      "SG1": "https://webc.uai.cl/mod/emarking/view.php?id=857179",
-      "SG2": "https://webc.uai.cl/mod/emarking/view.php?id=857180",
-      "SG3": "https://webc.uai.cl/mod/emarking/view.php?id=857181"
-    },
-    "url_lista": "PEGA_AQUI_LA_URL_DE_LA_PAGINA_CON_LA_LISTA_DE_PRUEBAS",
     "desfase_pagina": 1,
-    "_desfase_explicacion": "eMarking numera las páginas corrido en 1 respecto a pag_XX.jpg (probado en el Examen: con 0 las marcas quedaban una página antes)."
+    "_desfase_explicacion": "eMarking numera las páginas corrido en 1 respecto a pag_XX.jpg (probado en el Examen MAT-109)."
   },
   "filtro": {
     "umbral_tinta": 0.5,
     "sensibilidad": 10
+  },
+  "registro": {
+    "_explicacion": "Contador anónimo de uso (ver README → Privacidad). false = desactivado.",
+    "contador_anonimo": true
   }
 }

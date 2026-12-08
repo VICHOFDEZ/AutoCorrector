@@ -1,10 +1,9 @@
 """
 PASO 3 — Armar el Excel de revisión.
 
-    python 3_revisar.py                → usa la IA de config.json
-    python 3_revisar.py --ia claude    → resultados de Claude
-    python 3_revisar.py --ia agente    → resultados del modo agente (Antigravity / Claude Code)
-    python 3_revisar.py --ia agente --solo-mejoras
+    python 3_revisar.py                   → un Excel por cada carpeta de resultados (agente_p3, agente_p4, ...)
+    python 3_revisar.py --ia agente_p3    → solo los resultados de la pregunta 3
+    python 3_revisar.py --ia agente_p3 --solo-mejoras
         → cuando la profe YA corrigió: usa calibracion.csv (notas actuales de eMarking) y deja SUBIR = SI
           solo donde la IA da MÁS puntos que la nota actual. Agrega la columna NOTA ACTUAL.
 
@@ -13,16 +12,23 @@ Crea revision_<ia>.xlsx con:
   - Hoja "Detalle": qué niveles dio por cumplidos la IA y con qué evidencia.
   - Hoja "Calibración": si existe calibracion.csv, compara la IA con tus puntajes.
 El puntaje lo calcula el código (comun/reglas.py), no la IA.
+
+Si el Excel ya existe, antes de reescribirlo guarda una copia en respaldos/. Si además lo editaste
+(PUNTAJE FINAL, COMENTARIO FINAL o SUBIR), pide confirmación: reescribirlo borra tu revisión del archivo nuevo.
 """
 import argparse
 import csv
+import hashlib
 import os
+import shutil
+from datetime import datetime
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from comun.emarking import BASE
+from comun.emarking import BASE as URL_WEBC
+from comun.inicio import iniciar
 from comun.reglas import ALERTAS, RAIZ, cargar_json, config, decidir, formato_puntaje, leer_puntaje
 from comun.reglas import lista_secciones, titulo_seccion
 
@@ -122,7 +128,7 @@ def hoja_revision(wb, filas, actuales=None):
                    "" if "ILEGIBLE" in r["alertas"] else puntaje_ia,  # ilegible: nunca se precarga nota
                    r["comentario"], subir] + extra)
         fila = ws.max_row
-        ws.cell(fila, 1).hyperlink = f"{BASE}/mod/emarking/marking/index.php?id={r['prueba']}"
+        ws.cell(fila, 1).hyperlink = f"{URL_WEBC}/mod/emarking/marking/index.php?id={r['prueba']}"
         ws.cell(fila, 1).font = Font(color="0563C1", underline="single")
         color = VERDE if r["estado"] == "OK" else (ROJO if r["puntaje"] is None else AMARILLO)
         for c in range(1, 8):
@@ -136,6 +142,47 @@ def hoja_revision(wb, filas, actuales=None):
     ws.add_data_validation(dv)
     dv.add(f"K2:K{max(2, ws.max_row)}")
     ajustar(ws, {"A": 10, "B": 7, "C": 10, "D": 28, "E": 9, "F": 40, "G": 9, "H": 60, "I": 11, "J": 40, "K": 8, "L": 12})
+
+
+COLUMNAS_EDITABLES = ("PUNTAJE FINAL", "COMENTARIO FINAL", "SUBIR")
+
+
+def huella(ws):
+    """Resumen de las columnas que edita la persona: si cambia, el Excel fue revisado a mano."""
+    cab = [str(c.value or "") for c in ws[1]]
+    cols = [i for i, c in enumerate(cab) if c.startswith(COLUMNAS_EDITABLES)]
+    h = hashlib.sha1()
+    for fila in ws.iter_rows(min_row=2, values_only=True):
+        h.update("|".join("" if i >= len(fila) or fila[i] in (None, "") else str(fila[i]) for i in cols).encode("utf-8"))
+    return h.hexdigest()
+
+
+def marcar_control(wb):
+    ws = wb.create_sheet("_control")
+    ws["A1"] = "No borres esta hoja: sirve para saber si el Excel fue editado."
+    ws["A2"] = huella(wb["Revisión"])
+    ws.sheet_state = "hidden"
+
+
+def respaldar(ruta):
+    """Copia el Excel actual a respaldos/. True si se puede reescribir (no editado, o la persona confirmó)."""
+    if not os.path.exists(ruta):
+        return True
+    wb = load_workbook(ruta)
+    editado = "_control" not in wb.sheetnames or wb["_control"]["A2"].value != huella(wb["Revisión"])
+    carpeta = os.path.join(os.path.dirname(ruta), "respaldos")
+    os.makedirs(carpeta, exist_ok=True)
+    nombre, ext = os.path.splitext(os.path.basename(ruta))
+    copia = os.path.join(carpeta, f"{nombre}_{datetime.now():%Y%m%d_%H%M%S}{ext}")
+    shutil.copy2(ruta, copia)
+    print(f"💾 Respaldo: {os.path.relpath(copia, RAIZ)}")
+    if editado:
+        print(f"⚠️  {os.path.relpath(ruta, RAIZ)} YA FUE EDITADO (PUNTAJE FINAL / COMENTARIO FINAL / SUBIR).\n"
+              f"   Si lo reescribes, el archivo nuevo vuelve a lo que dice la IA (tu revisión queda solo en el respaldo).")
+        if input("   Escribe REESCRIBIR para continuar (Enter = no tocarlo): ").strip().upper() != "REESCRIBIR":
+            print("   No se tocó el Excel.")
+            return False
+    return True
 
 
 def hoja_detalle(wb, filas):
@@ -230,51 +277,68 @@ def hoja_filtro(wb):
 
 def main():
     global BASE
+    iniciar()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ia", help="gemini, claude o agente")
+    ap.add_argument("--ia", help="carpeta de resultados, ej. agente_p3 (por defecto: todas las que haya)")
     ap.add_argument("--solo-mejoras", action="store_true",
                     help="la profe ya corrigió: SUBIR = SI solo donde la IA da más que la nota actual")
     ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json); un Excel por sección")
     args = ap.parse_args()
     cfg = config()
-    ia = args.ia or cfg["ia"]["proveedor"]
     pauta = cargar_json(os.path.join(RAIZ, cfg["pauta"]))
     for nombre, base, _ in lista_secciones(cfg, args.seccion):
         BASE = base
         print(titulo_seccion(nombre))
-        carpeta = os.path.join(base, "resultados", ia)
-        if not os.path.isdir(carpeta):
-            print(f"❌ No hay resultados en {os.path.relpath(carpeta, RAIZ)}. Corre primero el paso 2.")
+        raiz_res = os.path.join(base, "resultados")
+        fuentes = [args.ia] if args.ia else sorted(
+            d for d in (os.listdir(raiz_res) if os.path.isdir(raiz_res) else []) if os.path.isdir(os.path.join(raiz_res, d)))
+        if not fuentes:
+            print("❌ No hay resultados todavía. Corre 2_preparar.py, corrige con el agente y guarda con guardar.py.")
             continue
-        filas = resultados(carpeta, pauta, cfg["ia"].get("revisar_en_blanco", True),
-                           cfg["ia"].get("regla_niveles", "mas_alto"))
-        actuales = None
-        if args.solo_mejoras:
-            actuales = notas_actuales(base)
-            if actuales is None:
-                print(f"❌ --solo-mejoras necesita calibracion.csv. Corre: python exportar_mis_notas.py --seccion {nombre}")
-                continue
-        wb = Workbook()
-        hoja_revision(wb, filas, actuales)
-        hoja_detalle(wb, filas)
-        calib = hoja_calibracion(wb, filas)
-        hoja_filtro(wb)
-        ruta = os.path.join(base, f"revision_{ia}.xlsx")
-        wb.save(ruta)
-        rel = os.path.relpath(ruta, RAIZ)
-        ok = sum(r["estado"] == "OK" for r in filas)
-        print(f"✅ {rel}: {len(filas)} filas — {ok} OK, {len(filas) - ok} para REVISAR.")
-        if actuales is not None:
-            mejoras = [r for r in filas if es_mejora(
-                formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else "",
-                actuales.get((r["prueba"], r["inciso"]), "sin corregir"))]
-            sube = sum(r["estado"] == "OK" for r in mejoras)
-            print(f"⬆️  Solo mejoras: {sube} filas con SUBIR = SI y {len(mejoras) - sube} con SUBIR = REVISAR "
-                  f"(mejoras con alertas: revísalas y cámbialas a SI o NO). Para subirlas usa --sobrescribir.")
-        if calib:
-            print(f"🎯 Calibración: la IA coincide contigo en {calib[0]} de {calib[1]} incisos.")
-        print(f"   Revísalo y luego: python 4_subir.py {rel}")
+        for ia in fuentes:
+            revisar(cfg, pauta, nombre, base, ia, args)
     print("\nEn cada Excel: revisa las filas amarillas/rojas, ajusta PUNTAJE FINAL / COMENTARIO FINAL y pon SUBIR = SI.")
+
+
+def revisar(cfg, pauta, nombre, base, ia, args):
+    carpeta = os.path.join(base, "resultados", ia)
+    if not os.path.isdir(carpeta):
+        print(f"❌ No hay resultados en {os.path.relpath(carpeta, RAIZ)}.")
+        return
+    filas = resultados(carpeta, pauta, cfg["ia"].get("revisar_en_blanco", True),
+                       cfg["ia"].get("regla_niveles", "mas_alto"))
+    if not filas:
+        print(f"   {ia}: todavía sin resultados guardados (corre guardar.py después de cada tanda).")
+        return
+    actuales = None
+    if args.solo_mejoras:
+        actuales = notas_actuales(base)
+        if actuales is None:
+            print(f"❌ --solo-mejoras necesita calibracion.csv. Corre: python exportar_mis_notas.py --seccion {nombre}")
+            return
+    wb = Workbook()
+    hoja_revision(wb, filas, actuales)
+    hoja_detalle(wb, filas)
+    calib = hoja_calibracion(wb, filas)
+    hoja_filtro(wb)
+    ruta = os.path.join(base, f"revision_{ia}.xlsx")
+    marcar_control(wb)
+    if not respaldar(ruta):
+        return
+    wb.save(ruta)
+    rel = os.path.relpath(ruta, RAIZ)
+    ok = sum(r["estado"] == "OK" for r in filas)
+    print(f"✅ {rel}: {len(filas)} filas — {ok} OK, {len(filas) - ok} para REVISAR.")
+    if actuales is not None:
+        mejoras = [r for r in filas if es_mejora(
+            formato_puntaje(r["nivel"], r["descuento"]) if r["puntaje"] is not None else "",
+            actuales.get((r["prueba"], r["inciso"]), "sin corregir"))]
+        sube = sum(r["estado"] == "OK" for r in mejoras)
+        print(f"⬆️  Solo mejoras: {sube} filas con SUBIR = SI y {len(mejoras) - sube} con SUBIR = REVISAR "
+              f"(mejoras con alertas: revísalas y cámbialas a SI o NO). Para subirlas usa --sobrescribir.")
+    if calib:
+        print(f"🎯 Calibración: la IA coincide contigo en {calib[0]} de {calib[1]} incisos.")
+    print(f"   Revísalo y luego: python 4_subir.py {rel}")
 
 
 if __name__ == "__main__":

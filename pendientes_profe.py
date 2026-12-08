@@ -13,16 +13,18 @@ import argparse
 import csv
 import os
 
-from comun.reglas import RAIZ, cargar_json, config, leer_puntaje, lista_secciones, titulo_seccion
+from comun.inicio import iniciar
+from comun.reglas import RAIZ, cargar_json, config, incisos_pedidos, leer_puntaje, lista_secciones, titulo_seccion
 
 
 def main():
+    iniciar()
     ap = argparse.ArgumentParser()
     ap.add_argument("--seccion", help="SG1, SG1,SG3 o todas (por defecto: todas las de config.json)")
     args = ap.parse_args()
     cfg = config()
     pauta = cargar_json(os.path.join(RAIZ, cfg["pauta"]))
-    incisos = [str(i) for i in cfg["incisos_a_corregir"]]
+    incisos = incisos_pedidos(cfg, pauta)
     maximo = {i: max(n["puntaje"] for n in pauta["incisos"][i]["niveles"]) for i in incisos}
     for nombre, base, _ in lista_secciones(cfg, args.seccion):
         print(titulo_seccion(nombre))

@@ -13,6 +13,7 @@ import argparse
 import os
 
 from comun.emarking import clave_criterio, pedir_sesion
+from comun.inicio import iniciar, recordar_cerrar_sesion
 from comun.reglas import RAIZ, config, formato_puntaje, lista_secciones, numeros_en, titulo_seccion
 
 
@@ -52,6 +53,7 @@ def exportar(em, numeros, base):
 
 
 def main():
+    iniciar()
     ap = argparse.ArgumentParser()
     ap.add_argument("pruebas", nargs="*", type=int)
     ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json)")
@@ -71,6 +73,7 @@ def main():
     for nombre, base, numeros in trabajo:
         print(titulo_seccion(nombre))
         exportar(em, numeros, base)
+    recordar_cerrar_sesion()
 
 
 if __name__ == "__main__":

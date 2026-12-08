@@ -2,7 +2,7 @@
 Limpieza de archivos de pruebas (datos de alumnos y temporales).
 
     python limpiar.py                          → SIMULA la limpieza segura (no borra nada)
-    python limpiar.py --ejecutar               → borra lo seguro: __pycache__ y filtro_revision.pdf
+    python limpiar.py --ejecutar               → borra lo seguro: __pycache__, filtro_revision.pdf, preparadas/ y _lista_crudo.html
     python limpiar.py --final                  → SIMULA la limpieza final (tras recorrecciones y calibración)
     python limpiar.py --final --ejecutar       → guarda un .zip liviano en archivo/ y borra las carpetas de sección
     python limpiar.py --final --seccion SG1,SG2 --ejecutar   → solo esas secciones
@@ -11,9 +11,10 @@ Limpieza final:
   - Guarda en archivo/<fecha>_<secciones>.zip lo liviano y útil para calibrar a futuro:
     resultados (JSON), calibracion.csv, revision_*.xlsx, log_subida_*.csv, pendientes.csv, filtro.csv y _rubrica.json.
   - Borra secciones/<S>/ completa (imágenes de las pruebas incluidas: son lo pesado y se pueden volver a bajar con 1_descargar.py).
-  - No toca el código, config.json, claves.json, pautas/ ni prompts/.
+  - No toca el código, config.json, perfiles/, pautas/ ni prompts/.
 """
 import argparse
+import glob
 import os
 import shutil
 import stat
@@ -21,9 +22,13 @@ import sys
 import zipfile
 from datetime import datetime
 
+from comun.inicio import iniciar
+
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SECCIONES = os.path.join(RAIZ, "secciones")
 LIVIANOS = ("calibracion.csv", "pendientes.csv", "filtro.csv")
+# Datos personales que también se borran en la limpieza segura (cookie nunca se guarda; esto es lo que queda)
+PERSONALES = ("_lista_crudo.html", "mosaico_*.jpg")
 
 
 def mb(n):
@@ -72,9 +77,12 @@ def objetivos_seguros(secs):
         if "__pycache__" in dirs:
             lista.append(os.path.join(base, "__pycache__"))
     for s in secs:
-        pdf = os.path.join(SECCIONES, s, "filtro_revision.pdf")
-        if os.path.exists(pdf):
-            lista.append(pdf)
+        for nombre in ("filtro_revision.pdf", "preparadas"):   # se vuelven a generar con 1b_filtrar / 2_preparar
+            ruta = os.path.join(SECCIONES, s, nombre)
+            if os.path.exists(ruta):
+                lista.append(ruta)
+    for patron in PERSONALES:
+        lista += glob.glob(os.path.join(RAIZ, patron))
     return lista
 
 
@@ -108,6 +116,7 @@ def archivar(secs):
 
 
 def main():
+    iniciar()
     ap = argparse.ArgumentParser(description="Limpia archivos temporales y datos de pruebas.")
     ap.add_argument("--final", action="store_true", help="limpieza final: archiva lo liviano y borra las secciones")
     ap.add_argument("--seccion", help="SG1, SG1,SV2 o todas (por defecto: todas)")

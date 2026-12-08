@@ -1,0 +1,28 @@
+{
+  "_explicacion": "Perfil de UNA evaluación. Copia este archivo con otro nombre (ej. MAT109_Examen.json) y pon \"perfil\": \"MAT109_Examen\" en config.json.",
+  "nombre": "Ejemplo — cambia esto",
+  "pauta": "pautas/MAT109_Examen.json",
+  "incisos_a_corregir": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "saltar_paginas": [
+    1
+  ],
+  "paginas": {
+    "_explicacion": "Páginas de cada pregunta (ej. \"3\": \"8-9\") y de la hoja extra. Hazlo automático: python mosaico.py → Claude mira la imagen y completa esto. {} = todas las páginas.",
+    "1": "3-5",
+    "2": "6-7",
+    "3": "8-9",
+    "4": "10-11",
+    "extra": ""
+  },
+  "emarking": {
+    "secciones": {
+      "_explicacion": "Una línea por sección: \"SG1\" (Santiago) o \"SV1\" (Viña) → URL de la lista de pruebas de esa sección en eMarking.",
+      "SG1": "PEGA_AQUI_LA_URL_DE_LA_LISTA_DE_LA_SECCION"
+    }
+  }
+}

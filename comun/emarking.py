@@ -19,7 +19,10 @@ def pedir_sesion():
     if not valor:
         print("Necesito tu sesión de WebC. En Chrome, con WebC abierto:")
         print("  F12 → pestaña 'Aplicación' → Cookies → https://webc.uai.cl → fila 'MoodleSession' → copia el 'Valor'.")
-        valor = getpass.getpass("Pega aquí el valor (no se verá mientras pegas) y presiona Enter: ")
+        print("  ⚠️  Al pegar NO se verá nada en pantalla (ni asteriscos), pero SÍ se está escribiendo. Pega una sola vez y presiona Enter.")
+        valor = getpass.getpass("Pega aquí el valor de MoodleSession: ")
+        if not valor.strip():
+            raise SystemExit("❌ No pegaste nada. Vuelve a correr el comando y pega el valor de MoodleSession.")
     return EMarking(valor.strip())
 
 

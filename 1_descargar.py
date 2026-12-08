@@ -13,6 +13,7 @@ import json
 import os
 
 from comun.emarking import pedir_sesion
+from comun.inicio import iniciar, recordar_cerrar_sesion
 from comun.reglas import config, lista_secciones, titulo_seccion
 
 
@@ -42,6 +43,7 @@ def descargar(em, numeros, base):
 
 
 def main():
+    iniciar()
     ap = argparse.ArgumentParser(description="Descargar pruebas desde WebC")
     ap.add_argument("que", nargs="+", help='"todas" o números de prueba')
     ap.add_argument("--seccion", help="S1, S1,S2 o todas (por defecto: todas las de config.json)")
@@ -64,7 +66,8 @@ def main():
         else:
             numeros = [int(a) for a in args.que if a.isdigit()]
         descargar(em, numeros, base)
-    print("\nListo. Recuerda cerrar sesión en WebC si ya no la usas.")
+    print("\nListo.")
+    recordar_cerrar_sesion()
 
 
 if __name__ == "__main__":

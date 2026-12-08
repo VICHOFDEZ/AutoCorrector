@@ -1,20 +1,28 @@
-# Secretos: NUNCA subir a GitHub
+# ── NUNCA subir a GitHub (ver revisar_antes_de_subir.py) ──
+# Secretos y datos personales
 claves.json
-# Datos de alumnos: NUNCA subir a GitHub
+.registro.json
+_lista_crudo.html
+# Datos de alumnos
+secciones/
 pruebas/*
 !pruebas/.gitkeep
 resultados/*
 !resultados/.gitkeep
 revision*.xlsx
+discrepancias*.xlsx
+respaldos/
 log_subida_*.csv
 calibracion.csv
-__pycache__/
-*.pyc
+pendientes.csv
 filtro.csv
 filtro_revision.pdf
-costos.csv
-# Secciones (datos de alumnos)
-secciones/
-_lista_crudo.html
-# Archivos zip de limpiar.py (datos de alumnos)
+mosaico*.jpg
+# Zip de limpiar.py (datos de alumnos)
 archivo/
+# Perfiles de cada evaluación (URLs de tus secciones): solo se sube el ejemplo
+perfiles/*
+!perfiles/ejemplo.json
+# Python
+__pycache__/
+*.pyc
