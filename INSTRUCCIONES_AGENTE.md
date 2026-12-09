@@ -1,5 +1,7 @@
 # Instrucciones para el agente (corrección sin API)
 
+> ¿Prefieres pagar por uso y no usar el chat? `python 2b_corregir_api.py` hace lo mismo con la API (ver README → Corregir con la API).
+
 La corrección la hace un **agente de IA** (Claude, Antigravity u otro) que lee las imágenes que deja `2_preparar.py`.
 La persona solo escribe en el chat del agente, con la carpeta del proyecto abierta o conectada:
 

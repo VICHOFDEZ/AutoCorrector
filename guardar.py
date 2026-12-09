@@ -109,7 +109,7 @@ def guardar_tanda(ruta):
         ok += 1
     faltan = sorted(set(esperado) - set(map(str, pruebas)), key=int)
     if faltan:
-        print(f"   ⚠️ Faltan estas pruebas de la tanda: {', '.join(faltan)} (pídele al agente que las corrija)")
+        print(f"   ⚠️ Faltan estas pruebas de la tanda: {', '.join(faltan)} (pídele al agente que las corrija, o vuelve a correr 2b_corregir_api.py si usas la API)")
     print(f"   ✅ {ok} guardadas" + (f" · ❌ {mal} con errores (no se guardaron)" if mal else ""))
     return mal == 0 and not faltan
 

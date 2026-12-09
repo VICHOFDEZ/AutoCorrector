@@ -195,6 +195,9 @@ def main():
     for m in manifiestos:
         print(f"   Lee INSTRUCCIONES_AGENTE.md y corrige todas las tandas de {m}")
     print(f"\n   Herramienta configurada: {herramienta} → modelos recomendados en INSTRUCCIONES_AGENTE.md")
+    print(f"\n💳 O, sin chat y pagando por uso: python 2b_corregir_api.py"
+          + (f" --seccion {args.seccion}" if args.seccion else "") + (f" --incisos {args.incisos}" if args.incisos else "")
+          + "   (--batch = 50% más barato)")
 
 
 if __name__ == "__main__":

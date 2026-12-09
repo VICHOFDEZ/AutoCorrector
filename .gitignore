@@ -1,6 +1,8 @@
 # ── NUNCA subir a GitHub (ver revisar_antes_de_subir.py) ──
 # Secretos y datos personales
 claves.json
+_api_lote.json
+costos.csv
 .registro.json
 _lista_crudo.html
 # Datos de alumnos

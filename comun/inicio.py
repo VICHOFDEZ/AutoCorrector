@@ -29,7 +29,7 @@ def _pista(e):
     if isinstance(e, EOFError):
         return "El programa esperaba que escribieras una respuesta y no recibió nada. Córrelo en una terminal normal."
     if nombre in ("ConnectionError", "Timeout", "ReadTimeout", "ConnectTimeout"):
-        return "No hay conexión con WebC (o tardó demasiado). Revisa tu internet y vuelve a intentar."
+        return "No hay conexión con WebC o con la API (o tardó demasiado). Revisa tu internet y vuelve a intentar."
     if isinstance(e, KeyError):
         return (f"Falta el campo {texto} en config.json, en el perfil o en la pauta. Compáralo con el ejemplo del README.")
     return None

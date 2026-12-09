@@ -22,7 +22,7 @@ PROHIBIDOS = [
     (r"(^|/)(pruebas|resultados)/(?!\.gitkeep$)", "carpeta con datos de alumnos"),
     (r"\.(xlsx|xls|jpg|jpeg|png|pdf|zip)$", "archivo de datos (Excel, imagen, PDF o zip)"),
     (r"(^|/)(calibracion|pendientes|filtro|costos)\.csv$|log_subida_.*\.csv$", "CSV con notas o datos de pruebas"),
-    (r"(^|/)(claves\.json|\.registro\.json|_lista_crudo\.html)$", "archivo privado"),
+    (r"(^|/)(claves\.json|\.registro\.json|_lista_crudo\.html|_api_lote\.json)$", "archivo privado"),
     (r"(^|/)perfiles/(?!ejemplo\.json$)", "perfil personal (URLs de tus secciones)"),
     (r"(^|/)(entregas/|empaquetar\.py$)", "entregas marcadas (privado del autor)"),
 ]

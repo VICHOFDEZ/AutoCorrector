@@ -84,6 +84,17 @@ python guardar.py secciones/SG1/resultados/agente_p3/tanda_01.json   # una tanda
 python guardar.py secciones/SG1/resultados/agente_p3                 # todas las de esa pregunta
 ```
 
+### 5b. O corregir con la API (pago por uso, sin chat)
+```powershell
+python 2b_corregir_api.py                              # todas las tandas preparadas (muestra el costo y pregunta)
+python 2b_corregir_api.py --seccion SG1,SV2 --incisos 3
+python 2b_corregir_api.py --batch                      # −50%; tarda hasta 24 h; si cierras, corre lo mismo otra vez
+python 2b_corregir_api.py --solo-sonnet                # Sonnet también evalúa (más barato)
+python 2b_corregir_api.py --exigencia estricta --error baja --extra "criterio adicional"
+```
+La primera vez pide tu API key (oculta) y ofrece guardarla en `claves.json`. Costo real: `secciones/<S>/costos.csv`.
+Al terminar deja las tandas guardadas: sigue con el paso 6.
+
 ## 6. Armar el Excel
 
 ```powershell

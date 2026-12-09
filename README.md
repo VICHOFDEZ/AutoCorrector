@@ -2,14 +2,16 @@
 
 Descarga las pruebas de eMarking, aparta las páginas vacías, prepara imágenes livianas para que **un agente de IA**
 (Claude, Antigravity u otro) las corrija con la pauta, y arma un Excel para que **tú revises**. Después sube a
-eMarking solo lo que aprobaste: puntaje por pregunta y un comentario corto. **No usa API ni claves**: la IA es la
-que ya usas en tu chat o editor.
+eMarking solo lo que aprobaste: puntaje por pregunta y un comentario corto. Dos formas de corregir:
+**con un agente** (la IA de tu chat o editor, sin claves: usa tu plan) o **con la API** de Claude (pago por uso,
+sin chat: `2b_corregir_api.py`). Lo demás es igual.
 
 📋 Comandos con todas sus opciones: **[COMANDOS.md](COMANDOS.md)** · 🤖 Para el agente: **[INSTRUCCIONES_AGENTE.md](INSTRUCCIONES_AGENTE.md)**
 · 🧭 Página guía "qué pegar y dónde": pídesela al autor o ábrela desde el proyecto de Claude.
 
 ```
-1_descargar → 1b_filtrar → 2_preparar → [agente corrige por tandas → guardar.py] → 3_revisar → (revisas el Excel) → 4_subir
+1_descargar → 1b_filtrar → 2_preparar → [agente corrige por tandas → guardar.py]  → 3_revisar → (revisas el Excel) → 4_subir
+                                      └→ [o con la API: 2b_corregir_api.py] ┘
 ```
 
 ---
@@ -41,6 +43,7 @@ que ya usas en tu chat o editor.
 | B2 | Preparar imágenes y tandas | `python 2_preparar.py` → muestra el mensaje para el agente |
 | B3 | El **agente** corrige cada tanda y guarda un archivo por tanda | En el chat del agente: *"Lee INSTRUCCIONES_AGENTE.md y corrige todas las tandas de secciones/SG1/preparadas/p3/tandas.json"* |
 | B4 | Guardar cada tanda (si el agente no puede correr comandos) | `python guardar.py secciones/SG1/resultados/agente_p3` |
+| B3' | **O con la API** (en vez de B3 y B4) | `python 2b_corregir_api.py` (`--batch` = −50%, tarda hasta 24 h). Ver [Corregir con la API](#corregir-con-la-api) |
 | B5 | Armar el Excel | `python 3_revisar.py` (uno por sección y pregunta: `revision_agente_p3.xlsx`) |
 | B6 | **Revisar el Excel**: amarillas/rojas + una muestra de verdes; ajusta `PUNTAJE FINAL` (`4`, `6-1`, `0+1`), `COMENTARIO FINAL`, `SUBIR = SI` | — |
 | B7 | Subir: primero simula, luego ejecuta | `python 4_subir.py secciones/SG1/revision_agente_p3.xlsx` → `... --ejecutar` |
@@ -69,6 +72,29 @@ aplicar cambios al Excel en un solo paso.
 - **Ilegible** → `PUNTAJE FINAL` vacío (nunca 0). **En blanco** → REVISAR, no se sube sola.
 - Si vuelves a correr `3_revisar.py`, el Excel anterior queda en `respaldos/`; si ya lo editaste, te pide confirmación.
 
+## Corregir con la API
+
+En vez del chat, `2b_corregir_api.py` manda las mismas tandas a la API de Claude y deja el resultado en el mismo
+formato (después: `3_revisar.py`, igual que siempre). Conviene cuando el plan no te alcanza o quieres corregir
+sin estar pendiente del chat.
+
+- **Clave:** créala en platform.claude.com → API Keys y carga saldo. La primera vez el programa te la pide (oculta,
+  como la cookie) y te ofrece guardarla en `claves.json`, que **nunca** se sube a GitHub.
+- **Dos fases, igual que el agente:** Sonnet transcribe la imagen **sin ver la pauta**; Opus evalúa la transcripción
+  con la pauta. Instrucciones y pauta van con **caché** (se cobran ~5% desde la segunda prueba).
+- **Antes de gastar** muestra el costo estimado y pide confirmación. El costo real de cada llamada queda en
+  `secciones/<S>/costos.csv`.
+- **`--batch`:** 50% más barato; los resultados tardan de minutos a horas (máx. 24 h). Puedes cerrar la ventana:
+  al volver a correr el mismo comando recoge el lote (no se cobra de nuevo).
+- **`--solo-sonnet`:** Sonnet también evalúa (~35% más barato). Compáralo con la calibración antes de usarlo siempre.
+- **Supuestos** (como en la página guía): `--exigencia normal|estricta|flexible`, `--error menos1|baja|nada`,
+  `--extra "criterio"`.
+- Lo ya corregido no se repite: si algo falla o lo detienes, vuelve a correr el comando.
+- Modelos y esfuerzo: `config.json` → `ia.api`.
+
+**Costo aproximado** (por prueba y pregunta, hoja + reverso): ≈ US$0,07 normal · ≈ US$0,035 con `--batch`.
+Ej.: 49 alumnos × 4 preguntas ≈ US$12 normal o ≈ US$6 con Batch. Mide con 10 pruebas antes de una sección completa.
+
 ## Pautas
 
 Cada pauta (`pautas/*.json`) tiene, por inciso: `enunciado`, `solucion` (de la pauta oficial), `niveles` (de la
@@ -95,6 +121,7 @@ es correcta: tú decides qué se agrega como caso frecuente.
 | `config.json` | Perfil activo, herramienta de IA, imágenes, filtro, contador | Poco |
 | `perfiles/` | Una evaluación por archivo: pauta, preguntas, páginas, secciones | Por evaluación |
 | `pautas/` · `prompts/` | Pautas en JSON · reglas de transcribir/evaluar | Por evaluación · rara vez |
+| `claves.json` | Tu API key, solo si usas el modo API (**privado**, nunca a GitHub) | Una vez |
 | `secciones/<S>/` | Pruebas, imágenes preparadas, resultados, Excel, calibración (**privado**) | Solo el Excel |
 | `limpiar.py` | Borra temporales; `--final` archiva lo liviano y borra las secciones | — |
 
@@ -116,6 +143,8 @@ es correcta: tú decides qué se agrega como caso frecuente.
   autor); es **opcional** y el programa funciona igual si dices que no. Además hay un **contador anónimo** de uso
   (solo versión, nombre del script y fecha; sin datos personales ni de alumnos), que puedes desactivar en el mismo
   aviso o en `config.json` → `"registro": {"contador_anonimo": false}`. No hay ningún otro envío de datos.
+- **Modo API:** las imágenes de las respuestas (sin nombres) van a la API de Anthropic, igual que al chat del
+  agente. Tu API key queda solo en `claves.json` de tu PC.
 - **Copias entregadas por el autor:** cada una lleva un identificador de entrega escrito dentro de los archivos,
   para saber a quién se le entregó si aparece una copia no autorizada. No envía nada ni registra tu uso.
 

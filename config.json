@@ -7,7 +7,16 @@
     "revisar_en_blanco": true,
     "regla_niveles": "mas_alto",
     "umbral_coincidencia": 0.85,
-    "tamano_tanda": 10
+    "tamano_tanda": 10,
+    "api": {
+      "_explicacion": "Solo para 2b_corregir_api.py (modo API, pago por uso). esfuerzo: low, medium o high. hilos: llamadas a la vez (sin --batch).",
+      "modelo_lectura": "claude-sonnet-5-5",
+      "modelo_evaluacion": "claude-opus-5-5",
+      "esfuerzo_lectura": "medium",
+      "esfuerzo_evaluacion": "medium",
+      "max_tokens": 16000,
+      "hilos": 4
+    }
   },
   "imagenes": {
     "_explicacion": "procesar: gris + más contraste (página completa, sin recortar). lado: px del lado largo. juntar_reverso: hoja y reverso en una sola imagen.",
