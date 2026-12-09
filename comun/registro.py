@@ -21,10 +21,10 @@ ARCHIVO = os.path.join(RAIZ, ".registro.json")
 
 # Formularios del autor (Google Forms → "Obtener vínculo previamente completado" para ver los entry.N).
 # Mientras digan PENDIENTE, no se envía nada.
-FORM_REGISTRO = "PENDIENTE"   # ej. https://docs.google.com/forms/d/e/XXXX/formResponse
-CAMPOS_REGISTRO = {"nombre": "entry.PENDIENTE", "institucion": "entry.PENDIENTE", "curso": "entry.PENDIENTE"}
-FORM_CONTADOR = "PENDIENTE"
-CAMPOS_CONTADOR = {"version": "entry.PENDIENTE", "script": "entry.PENDIENTE", "fecha": "entry.PENDIENTE"}
+FORM_REGISTRO = "https://docs.google.com/forms/d/e/1FAIpQLSdf9XgjcLz_Ioa0Qbajlk1NxzRNeAlcBnXOTviHH7GlHJCo1Q/formResponse"
+CAMPOS_REGISTRO = {"nombre": "entry.464166226", "institucion": "entry.2093353951", "curso": "entry.2003883111"}
+FORM_CONTADOR = "https://docs.google.com/forms/d/e/1FAIpQLSdBBgUFAUa6bjUH-TjjVzo0-LObXDoRxinCLjkjGExrdB3LLA/formResponse"
+CAMPOS_CONTADOR = {"version": "entry.385052533", "script": "entry.1250214898", "fecha": "entry.596242784"}
 
 AVISO = """
 ──────────────────────────── Aviso (solo la primera vez) ────────────────────────────
