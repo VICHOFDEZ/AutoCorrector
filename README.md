@@ -116,6 +116,8 @@ es correcta: tú decides qué se agrega como caso frecuente.
   autor); es **opcional** y el programa funciona igual si dices que no. Además hay un **contador anónimo** de uso
   (solo versión, nombre del script y fecha; sin datos personales ni de alumnos), que puedes desactivar en el mismo
   aviso o en `config.json` → `"registro": {"contador_anonimo": false}`. No hay ningún otro envío de datos.
+- **Copias entregadas por el autor:** cada una lleva un identificador de entrega escrito dentro de los archivos,
+  para saber a quién se le entregó si aparece una copia no autorizada. No envía nada ni registra tu uso.
 
 ## Licencia y uso
 

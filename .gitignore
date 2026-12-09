@@ -26,3 +26,7 @@ perfiles/*
 # Python
 __pycache__/
 *.pyc
+
+# Entregas marcadas por persona (registro privado) y el script que las arma: nunca a GitHub
+entregas/
+empaquetar.py

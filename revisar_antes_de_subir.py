@@ -24,6 +24,7 @@ PROHIBIDOS = [
     (r"(^|/)(calibracion|pendientes|filtro|costos)\.csv$|log_subida_.*\.csv$", "CSV con notas o datos de pruebas"),
     (r"(^|/)(claves\.json|\.registro\.json|_lista_crudo\.html)$", "archivo privado"),
     (r"(^|/)perfiles/(?!ejemplo\.json$)", "perfil personal (URLs de tus secciones)"),
+    (r"(^|/)(entregas/|empaquetar\.py$)", "entregas marcadas (privado del autor)"),
 ]
 PERMITIDOS = {"pruebas/.gitkeep", "resultados/.gitkeep"}
 

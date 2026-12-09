@@ -16,7 +16,7 @@ ORIGEN = os.path.dirname(os.path.abspath(__file__))
 NOMBRE = "IA Corrector"
 # Nunca se copian: datos de alumnos, secretos, cosas de git y del usuario que instala
 NO_COPIAR = {".git", ".github", "secciones", "archivo", "respaldos", "__pycache__", ".registro.json", "claves.json",
-             "_lista_crudo.html", "discrepancias.xlsx"}
+             "_lista_crudo.html", "discrepancias.xlsx", "entregas", "empaquetar.py"}
 # Si ya existen en el destino, no se reemplazan (son del usuario)
 DEL_USUARIO = {"config.json", "perfiles", "pautas"}
 
