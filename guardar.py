@@ -8,7 +8,7 @@ Formato que escribe el agente (ver INSTRUCCIONES_AGENTE.md):
 {
   "tanda": 1,
   "pruebas": {
-    "100001": {
+    "100004": {
       "lectura":    {"3": {"estado": "respondida", "paginas": [8, 9], "transcripcion": "...", "partes_ilegibles": 0, "notas_lectura": ""}},
       "evaluacion": {"3": {"niveles": [...], "descuento": 0, "confianza": "alta", "comentario": "", ...}}
     }

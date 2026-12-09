@@ -66,7 +66,7 @@ Escribe `<carpeta_respuestas>/<archivo_respuesta>` (ej. `secciones/SG1/resultado
 {
   "tanda": 1,
   "pruebas": {
-    "100001": {
+    "100004": {
       "lectura": {
         "3": {"estado": "respondida", "paginas": [8, 9], "transcripcion": "...", "partes_ilegibles": 0, "notas_lectura": ""}
       },

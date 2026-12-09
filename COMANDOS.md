@@ -6,7 +6,7 @@ Todos se escriben en la terminal (VS Code / Antigravity / PowerShell), **dentro 
 cd "RUTA\DE\IA Corrector"      # la que te mostró instalar.py
 ```
 
-> `100001 100001` en los ejemplos = números de prueba. Sin números, el comando usa **todas**.
+> `100004 100005` en los ejemplos = números de prueba. Sin números, el comando usa **todas**.
 > Secciones: **SG** = Santiago, **SV** = Viña, con su número (`SG1`, `SV2`). Todos los comandos trabajan con
 > todas las secciones del perfil; `--seccion SG1` (o `--seccion SG1,SV2`) para algunas.
 
@@ -22,11 +22,11 @@ cd "RUTA\DE\IA Corrector"      # la que te mostró instalar.py
 
 ## 1. Configurar la evaluación
 
-`config.json` → `"perfil": "MAT109_Examen"` elige `perfiles/MAT109_Examen.json` (copia `perfiles/ejemplo.json`).
+`config.json` → `"perfil": "MiRamo_Examen"` elige `perfiles/MiRamo_Examen.json` (copia `perfiles/ejemplo.json`).
 
 | Campo del **perfil** | Para qué | Ejemplo |
 |---|---|---|
-| `pauta` | Archivo de la pauta | `"pautas/MAT109_Examen.json"` |
+| `pauta` | Archivo de la pauta | `"pautas/MiRamo_Examen.json"` |
 | `incisos_a_corregir` | Qué preguntas (P1–P12) | `["3","4"]` · `["todos"]` · `["3a","3b"]` |
 | `saltar_paginas` | Páginas que nunca se miran | `[1]` (portada) |
 | `paginas` | Páginas de cada pregunta + hoja extra | `{"3": "8-9", "4": "10-11", "extra": "21-24"}` |
@@ -45,24 +45,24 @@ cd "RUTA\DE\IA Corrector"      # la que te mostró instalar.py
 ```powershell
 python 1_descargar.py todas                  # todas las secciones (pide tu MoodleSession una vez)
 python 1_descargar.py todas --seccion SG2    # solo SG2
-python 1_descargar.py 100001 100001 --seccion SG1
+python 1_descargar.py 100004 100005 --seccion SG1
 ```
 La cookie se pega **oculta**: no se ve nada en pantalla, pero sí se está escribiendo. 👉 Al terminar: **cierra sesión en WebC**.
 
 ## 3. Pauta y mapa de páginas (una vez por evaluación)
 
 ```powershell
-python verificar_pauta.py --crear MAT109_Control2   # pauta con los niveles de la rúbrica de eMarking
+python verificar_pauta.py --crear MiRamo_Control2   # pauta con los niveles de la rúbrica de eMarking
 python verificar_pauta.py                           # revisa la pauta del perfil (forma y tarjetas de eMarking)
 python mosaico.py                                   # imagen chica de una prueba → Claude escribe "paginas" en el perfil
-python mosaico.py 100001 --seccion SG1              # con una prueba elegida
+python mosaico.py 100004 --seccion SG1              # con una prueba elegida
 ```
 
 ## 4. Filtrar páginas vacías
 
 ```powershell
 python 1b_filtrar.py                       # aparta las vacías → revisa filtro_revision.pdf
-python 1b_filtrar.py --devolver 100001 9   # devuelve UNA página que tenía escritura
+python 1b_filtrar.py --devolver 100004 9   # devuelve UNA página que tenía escritura
 python 1b_filtrar.py --deshacer            # devuelve TODAS
 ```
 Si cambias `incisos_a_corregir` o `paginas`, vuelve a correr `python 1b_filtrar.py`.
@@ -73,7 +73,7 @@ Si cambias `incisos_a_corregir` o `paginas`, vuelve a correr `python 1b_filtrar.
 python 2_preparar.py                       # imágenes + tandas + blancos detectados por el PC
 python 2_preparar.py --incisos 3           # solo la pregunta 3
 python 2_preparar.py --pendientes          # solo lo de pendientes.csv (profe ya corrigió)
-python 2_preparar.py 100001 --seccion SG1  # solo esa prueba
+python 2_preparar.py 100004 --seccion SG1  # solo esa prueba
 ```
 En el chat del agente (uno nuevo por pregunta):
 > Lee INSTRUCCIONES_AGENTE.md y corrige todas las tandas de secciones/SG1/preparadas/p3/tandas.json

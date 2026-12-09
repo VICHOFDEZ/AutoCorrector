@@ -3,7 +3,7 @@ PASO 1b — Apartar las páginas que probablemente están vacías (antes de la I
 
     python 1b_filtrar.py              → filtra todas las pruebas descargadas
     python 1b_filtrar.py --deshacer   → devuelve todas las páginas apartadas a su lugar
-    python 1b_filtrar.py --devolver 100001 16   → devuelve UNA página que no debió apartarse
+    python 1b_filtrar.py --devolver 100003 16   → devuelve UNA página que no debió apartarse
 
 Después de filtrar crea filtro_revision.pdf: miniaturas de TODAS las páginas que no se enviarán
 (portada incluida), una hoja por prueba. Revísalo antes de corregir: si ves escritura en alguna,

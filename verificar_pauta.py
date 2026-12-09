@@ -1,7 +1,7 @@
 """
 Pautas: crearla desde la rúbrica de eMarking y verificarla antes de corregir.
 
-    python verificar_pauta.py --crear MAT109_Control2       → arma pautas/MAT109_Control2.json con los niveles y
+    python verificar_pauta.py --crear MiRamo_Control2       → arma pautas/MiRamo_Control2.json con los niveles y
                                                               descriptores de la rúbrica de eMarking (de una prueba ya
                                                               descargada). Tú (o Claude) completas "enunciado" y
                                                               "solucion" desde la pauta oficial (PDF).

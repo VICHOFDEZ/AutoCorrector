@@ -26,7 +26,7 @@
   },
   "emarking": {
     "desfase_pagina": 1,
-    "_desfase_explicacion": "eMarking numera las páginas corrido en 1 respecto a pag_XX.jpg (probado en el Examen MAT-109)."
+    "_desfase_explicacion": "eMarking numera las páginas corrido en 1 respecto a pag_XX.jpg."
   },
   "filtro": {
     "umbral_tinta": 0.5,

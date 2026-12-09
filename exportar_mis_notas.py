@@ -3,7 +3,7 @@ Lee desde eMarking las notas que TÚ pusiste a mano y arma calibracion.csv autom
 Sirve para comparar tu corrección con la de la IA (hoja "Calibración" del Excel de 3_revisar.py).
 
     python exportar_mis_notas.py              → todas las pruebas que hay en la carpeta pruebas/
-    python exportar_mis_notas.py 100001 ...   → solo esas (cada una queda en la calibracion.csv de su sección)
+    python exportar_mis_notas.py 100006 ...   → solo esas (cada una queda en la calibracion.csv de su sección)
 
 Por cada pregunta guarda: tu puntaje (ej. 6-2) y tu comentario.
 Las preguntas que no tienen nota en eMarking quedan como "sin corregir" y no se comparan.

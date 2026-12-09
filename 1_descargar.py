@@ -2,7 +2,7 @@
 PASO 1 — Descargar las pruebas desde WebC.
 
     python 1_descargar.py todas                 → todas las pruebas de la lista (usa url_lista de config.json)
-    python 1_descargar.py 100001 100001         → solo esas pruebas
+    python 1_descargar.py 100001 100002         → solo esas pruebas
 Con secciones en config.json: --seccion S1 (solo esa) · sin --seccion = todas, cada una en secciones/<nombre>/
 
 Resultado: una carpeta por prueba en pruebas/<numero>/ con pag_01.jpg, pag_02.jpg, ...

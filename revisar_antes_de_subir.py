@@ -25,6 +25,8 @@ PROHIBIDOS = [
     (r"(^|/)(claves\.json|\.registro\.json|_lista_crudo\.html|_api_lote\.json)$", "archivo privado"),
     (r"(^|/)perfiles/(?!ejemplo\.json$)", "perfil personal (URLs de tus secciones)"),
     (r"(^|/)(entregas/|empaquetar\.py$)", "entregas marcadas (privado del autor)"),
+    (r"(^|/)pautas/(?!ejemplo\.json$)", "pauta real (soluciones de una evaluación)"),
+    (r"(^|/)calibracion(?!_ejemplo)[^/]*\.csv$", "notas humanas"),
 ]
 PERMITIDOS = {"pruebas/.gitkeep", "resultados/.gitkeep"}
 

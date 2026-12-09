@@ -1,0 +1,61 @@
+{
+ "nombre": "Ejemplo — Control 1 (pauta inventada, solo para mostrar el formato)",
+ "notas_generales": "Describe aquí la evaluación y las reglas generales. Ej.: 2 preguntas de 6 puntos (niveles 0, 2, 4, 6). Se aceptan procedimientos distintos si son correctos.",
+ "incisos": {
+  "1": {
+   "criterio_emarking": "Pregunta 1",
+   "enunciado": "Resuelva la ecuación 3x + 5 = 20.",
+   "solucion": "3x = 15 ⇒ x = 5.",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema o realiza procedimientos incoherentes."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Despeja correctamente el término con x (3x = 15)."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Divide correctamente y obtiene x = 5."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Verifica el resultado reemplazando en la ecuación."
+    }
+   ],
+   "respuestas_equivalentes": "x = 15/3 sin simplificar es correcto.",
+   "casos_frecuentes": [
+    "Resta 5 a un solo lado → nivel 2 NO cumplido.",
+    "Llega a x = 5 sin verificar → 4."
+   ]
+  },
+  "2": {
+   "criterio_emarking": "Pregunta 2",
+   "enunciado": "Calcule el área de un rectángulo de lados 4 cm y 7 cm.",
+   "solucion": "Área = 4 · 7 = 28 cm².",
+   "niveles": [
+    {
+     "puntaje": 0,
+     "descriptor": "No ingresa al problema."
+    },
+    {
+     "puntaje": 2,
+     "descriptor": "Plantea la fórmula del área (base · altura)."
+    },
+    {
+     "puntaje": 4,
+     "descriptor": "Reemplaza los valores correctamente."
+    },
+    {
+     "puntaje": 6,
+     "descriptor": "Obtiene 28 cm² con unidades."
+    }
+   ],
+   "respuestas_equivalentes": "",
+   "casos_frecuentes": [
+    "Resultado correcto sin unidades → 6−1."
+   ]
+  }
+ }
+}

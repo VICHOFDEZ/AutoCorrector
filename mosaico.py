@@ -2,7 +2,7 @@
 Mapa de páginas automático: arma UNA imagen chica con todas las páginas de una prueba (miniaturas numeradas).
 
     python mosaico.py                       → usa la prueba descargada con más páginas escritas (primera sección)
-    python mosaico.py 100001 --seccion SG1  → esa prueba
+    python mosaico.py 100004 --seccion SG1  → esa prueba
 
 Deja mosaico_<prueba>.jpg en la carpeta del proyecto. Pásasela a Claude UNA vez con este mensaje:
   "Mira mosaico_<prueba>.jpg y escribe en el perfil activo el mapa "paginas": qué páginas ocupa cada pregunta

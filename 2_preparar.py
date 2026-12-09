@@ -5,7 +5,7 @@ PASO 2 — Preparar las tandas para el agente (Claude, Antigravity u otra IA). N
     python 2_preparar.py --seccion SG1           → solo esa sección
     python 2_preparar.py --incisos 3             → solo la pregunta 3 (sin tocar el perfil)
     python 2_preparar.py --pendientes            → solo lo de pendientes.csv (la profe ya corrigió; ver pendientes_profe.py)
-    python 2_preparar.py 100001 100001 --seccion SG1   → solo esas pruebas
+    python 2_preparar.py 100004 100005 --seccion SG1   → solo esas pruebas
 
 Por cada pregunta P deja, en secciones/<S>/:
   preparadas/p<P>/<prueba>.jpg   → la página completa en gris y con más contraste; hoja y reverso en UNA imagen
@@ -182,7 +182,7 @@ def main():
         raise SystemExit(f"❌ Estos incisos no están en la pauta {cfg['pauta']}: {faltan}. Los que hay: {list(pauta['incisos'])}")
     secciones = lista_secciones(cfg, args.seccion)
     if args.pruebas and len(secciones) > 1:
-        raise SystemExit("❌ Para pruebas sueltas indica la sección, ej: python 2_preparar.py 100001 --seccion SG1")
+        raise SystemExit("❌ Para pruebas sueltas indica la sección, ej: python 2_preparar.py 100004 --seccion SG1")
     manifiestos = []
     for nombre, base, _ in secciones:
         print(titulo_seccion(nombre))
