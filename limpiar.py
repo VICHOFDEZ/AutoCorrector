@@ -91,6 +91,7 @@ def es_liviano(rel):
     partes = rel.replace("\\", "/").split("/")
     if len(partes) == 1:
         return (nombre in LIVIANOS or nombre.startswith("log_subida_")
+                or (nombre.startswith("calibracion_") and nombre.endswith(".csv"))
                 or (nombre.startswith("revision") and nombre.endswith(".xlsx")))
     if partes[0] == "resultados" and nombre.endswith(".json"):
         return True

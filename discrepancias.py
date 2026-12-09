@@ -5,8 +5,9 @@ Excel de discrepancias IA vs. nota final (después de las recorrecciones), para 
     python discrepancias.py                        → todas las secciones del perfil
     python discrepancias.py --seccion SG1,SG2
 
-Compara, por prueba e inciso: lo que propuso la IA (Puntaje IA), lo que tú subiste (PUNTAJE FINAL) y la nota que
-hay hoy en eMarking (tras las recorrecciones). Deja discrepancias.xlsx con:
+Compara, por prueba e inciso: la nota de antes (la copia más antigua calibracion_<fecha>.csv, si existe), lo que
+propuso la IA (Puntaje IA), lo que tú subiste (PUNTAJE FINAL) y la nota que hay hoy en eMarking (tras las
+recorrecciones). Deja discrepancias.xlsx con:
   - Resumen: por inciso, cuántas veces coincide la IA y si tiende a dar más o menos.
   - Patrones: las combinaciones (inciso, IA → nota final) más frecuentes: si un patrón se repite, conviene
     agregarlo como caso frecuente en la pauta.
@@ -54,13 +55,19 @@ def leer_revisiones(base):
     return salida
 
 
-def leer_notas(base):
-    ruta = os.path.join(base, "calibracion.csv")
+def leer_notas(base, archivo="calibracion.csv"):
+    ruta = os.path.join(base, archivo)
     if not os.path.exists(ruta):
         return None
     with open(ruta, encoding="utf-8-sig") as f:
         return {(int(x["prueba"]), x["inciso"].strip().lower()): (x["puntaje_humano"].strip(), (x.get("comentario_humano") or "").strip())
                 for x in csv.DictReader(f, delimiter=";") if x.get("prueba", "").strip().isdigit()}
+
+
+def notas_antes(base):
+    """La copia más antigua (calibracion_<fecha>.csv): las notas antes de la IA y de las recorrecciones."""
+    copias = sorted(f for f in os.listdir(base) if f.startswith("calibracion_") and f.endswith(".csv"))
+    return (leer_notas(base, copias[0]) or {}) if copias else {}
 
 
 def encabezado(ws, anchos):
@@ -85,8 +92,10 @@ def main():
         if notas is None:
             print(f"⚠️ {nombre}: falta calibracion.csv → python exportar_mis_notas.py --seccion {nombre}")
             continue
+        antes = notas_antes(base)
         for (prueba, inciso), (ia, com_ia, subido) in leer_revisiones(base).items():
             hoy, com_h = notas.get((prueba, inciso), ("sin corregir", ""))
+            previa = antes.get((prueba, inciso), ("", ""))[0]
             t_ia, t_hoy = total(ia), total(hoy)
             if t_hoy is None or t_ia is None:
                 continue
@@ -98,7 +107,7 @@ def main():
                 r["ok"] += 1
                 continue
             r["mas" if t_ia > t_hoy else "menos"] += 1
-            casos.append([nombre, prueba, inciso, ia, subido, hoy, round(t_ia - t_hoy, 2),
+            casos.append([nombre, prueba, inciso, previa, ia, subido, hoy, round(t_ia - t_hoy, 2),
                           "Sí" if cambio_recorreccion else "", com_ia, com_h, ""])
     if not resumen:
         raise SystemExit("❌ No hay nada que comparar (faltan revision_*.xlsx o calibracion.csv).")
@@ -115,9 +124,9 @@ def main():
     ws = wb.create_sheet("Patrones")
     ws.append(["Inciso", "IA", "Nota final (eMarking)", "Veces", "Pruebas (ej.)",
                "¿Dónde lo guardo? (pauta = solo esta prueba · criterios = cualquier prueba)"])
-    patrones = Counter((c[2], c[3], c[5]) for c in casos)
+    patrones = Counter((c[2], c[4], c[6]) for c in casos)
     for (inc, ia, hoy), n in patrones.most_common():
-        ej = [str(c[1]) for c in casos if (c[2], c[3], c[5]) == (inc, ia, hoy)][:5]
+        ej = [str(c[1]) for c in casos if (c[2], c[4], c[6]) == (inc, ia, hoy)][:5]
         ws.append([inc, ia, hoy, n, ", ".join(ej)])
         if n >= 3:
             for c in ws[ws.max_row]:
@@ -125,17 +134,19 @@ def main():
     encabezado(ws, {"A": 8, "B": 8, "C": 12, "D": 8, "E": 40})
 
     ws = wb.create_sheet("Casos")
-    ws.append(["Sección", "Prueba", "Inciso", "IA", "Subiste", "Nota final (eMarking)", "Diferencia (IA − final)",
-               "¿Cambió en recorrección?", "Comentario IA", "Comentario final", "¿Calibrar? (SI/NO)"])
-    for c in sorted(casos, key=lambda c: (c[2], c[6])):
+    ws.append(["Sección", "Prueba", "Inciso", "Nota antes (1.ª corrección)", "IA", "Subiste", "Nota final (eMarking)",
+               "Diferencia (IA − final)", "¿Cambió en recorrección?", "Comentario IA", "Comentario final",
+               "¿Calibrar? (SI/NO)"])
+    for c in sorted(casos, key=lambda c: (c[2], c[7])):
         ws.append(c)
         f = ws.max_row
         ws.cell(f, 2).hyperlink = f"{URL_WEBC}/mod/emarking/marking/index.php?id={c[1]}"
         ws.cell(f, 2).font = Font(color="0563C1", underline="single")
-        ws.cell(f, 11).fill = AZUL
-        for k in (9, 10):
+        ws.cell(f, 12).fill = AZUL
+        for k in (10, 11):
             ws.cell(f, k).alignment = Alignment(wrap_text=True, vertical="top")
-    encabezado(ws, {"A": 8, "B": 10, "C": 7, "D": 7, "E": 8, "F": 11, "G": 11, "H": 12, "I": 45, "J": 45, "K": 11})
+    encabezado(ws, {"A": 8, "B": 10, "C": 7, "D": 11, "E": 7, "F": 8, "G": 11, "H": 11, "I": 12, "J": 45, "K": 45,
+                    "L": 11})
     ruta = os.path.join(RAIZ, "discrepancias.xlsx")
     wb.save(ruta)
     print(f"✅ discrepancias.xlsx: {len(casos)} discrepancias en {sum(r['n'] for r in resumen.values())} incisos comparados.")

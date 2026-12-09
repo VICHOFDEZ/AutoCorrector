@@ -7,10 +7,13 @@ Sirve para comparar tu corrección con la de la IA (hoja "Calibración" del Exce
 
 Por cada pregunta guarda: tu puntaje (ej. 6-2) y tu comentario.
 Las preguntas que no tienen nota en eMarking quedan como "sin corregir" y no se comparan.
+Si ya había un calibracion.csv, antes de reemplazarlo lo guarda como calibracion_<fecha>.csv (ej. las notas de la
+profe antes de la IA): discrepancias.py lo usa como "nota antes".
 """
 import csv
 import argparse
 import os
+from datetime import datetime
 
 from comun.emarking import clave_criterio, pedir_sesion
 from comun.inicio import iniciar, recordar_cerrar_sesion
@@ -35,6 +38,11 @@ def notas_de_prueba(info):
 def exportar(em, numeros, base):
     total = corregidas = 0
     ruta = os.path.join(base, "calibracion.csv")
+    if os.path.exists(ruta):   # nunca se pierden las notas anteriores (ej. las de la profe antes de la IA)
+        copia = os.path.join(base, f"calibracion_{datetime.fromtimestamp(os.path.getmtime(ruta)):%Y%m%d_%H%M}.csv")
+        if not os.path.exists(copia):
+            os.replace(ruta, copia)
+            print(f"   Las notas anteriores quedan en {os.path.relpath(copia, RAIZ)}")
     with open(ruta, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["prueba", "inciso", "puntaje_humano", "comentario_humano"])
