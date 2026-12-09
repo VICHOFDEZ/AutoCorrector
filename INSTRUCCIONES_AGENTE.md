@@ -57,7 +57,8 @@ respuesta. No lo transcribas; menciónalo solo en `notas_lectura`.
 
 ### Fase 2 — Evaluar (ahora sí con la pauta)
 Usa SOLO tu transcripción (no vuelvas a mirar la imagen) y sigue exactamente `prompts/evaluar.md` con la pauta
-del inciso, incluidos sus `casos_frecuentes`. La `evidencia` de cada nivel debe ser una copia exacta de un trozo
+del inciso, incluidos sus `casos_frecuentes`, y los criterios de la carpeta `criterios/` (`generales.md` y, si
+existe, `propios.md`; léelos una vez al empezar la Fase 2). La `evidencia` de cada nivel debe ser una copia exacta de un trozo
 de tu transcripción. Marca `"confianza"` honestamente: la persona revisa las de confianza baja.
 
 ### Guardar: UN archivo por tanda

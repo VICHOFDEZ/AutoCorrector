@@ -106,6 +106,18 @@ Después de las recorrecciones: `python exportar_mis_notas.py` y `python discrep
 muestra en qué incisos la IA se aleja de la nota final y los patrones más frecuentes. La recorrección no siempre
 es correcta: tú decides qué se agrega como caso frecuente.
 
+## Criterios generales (lo aprendido en la calibración)
+
+`criterios/generales.md` reúne las decisiones de corrección que salieron de comparar la IA con las notas finales
+de los profesores y que sirven para **cualquier prueba** (qué es "X−1", cuándo un salto cuenta como omitir un paso,
+probar valores no es demostrar, arrastre, etc.). El agente y la API lo leen siempre.
+
+- **Prioridad:** `casos_frecuentes` de la pauta > criterios generales > criterio propio de la IA.
+- **Después de `discrepancias.py`:** lo que depende de esa prueba va a `casos_frecuentes` de la pauta; lo que
+  serviría en otra prueba va a `criterios/generales.md`.
+- **Tus propios criterios:** crea `criterios/propios.md`. También se lee, no se sube a GitHub y no se pisa al
+  actualizar con `instalar.py`.
+
 ## Cómo evita que la IA "invente"
 | Riesgo | Defensa |
 |---|---|
@@ -121,6 +133,7 @@ es correcta: tú decides qué se agrega como caso frecuente.
 | `config.json` | Perfil activo, herramienta de IA, imágenes, filtro, contador | Poco |
 | `perfiles/` | Una evaluación por archivo: pauta, preguntas, páginas, secciones | Por evaluación |
 | `pautas/` · `prompts/` | Pautas en JSON · reglas de transcribir/evaluar | Por evaluación · rara vez |
+| `criterios/` | Criterios generales de calibración (`generales.md`) y los tuyos (`propios.md`) | Tras cada calibración |
 | `claves.json` | Tu API key, solo si usas el modo API (**privado**, nunca a GitHub) | Una vez |
 | `secciones/<S>/` | Pruebas, imágenes preparadas, resultados, Excel, calibración (**privado**) | Solo el Excel |
 | `limpiar.py` | Borra temporales; `--final` archiva lo liviano y borra las secciones | — |

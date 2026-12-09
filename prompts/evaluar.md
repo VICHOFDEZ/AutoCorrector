@@ -23,6 +23,7 @@ REGLAS (son obligatorias):
 11. "comentario": una frase corta en español para el estudiante, SOLO si no obtiene el puntaje máximo o si usa un método distinto. Debe decir qué faltó o qué está mal (ej: "Falta concluir que las rectas son no coincidentes."). Si tiene el máximo con el método de la pauta, deja "".
 
 PAUTA: para cada inciso usa del archivo de la pauta: "enunciado", "solucion", "niveles" (descriptor de cada puntaje), "respuestas_equivalentes" y "casos_frecuentes". Los casos frecuentes son decisiones ya tomadas por el ayudante para situaciones que se repiten: aplícalos tal cual y tienen prioridad sobre tu propio criterio.
+CRITERIOS GENERALES: aplica también los archivos de la carpeta criterios/ (criterios/generales.md y, si existe, criterios/propios.md). Orden de prioridad: casos_frecuentes de la pauta > criterios generales > tu propio criterio.
 
 Responde SOLO con este JSON:
 {

@@ -120,6 +120,8 @@ python exportar_mis_notas.py --seccion SG1   # notas actuales de eMarking → ca
 python pendientes_profe.py                   # lista de incisos con nota < máximo o sin corregir (sin mostrar notas)
 python discrepancias.py                      # discrepancias.xlsx: IA vs. nota final, patrones frecuentes
 ```
+Lo aprendido: si depende de esa prueba → `casos_frecuentes` de la pauta; si sirve para cualquier prueba →
+`criterios/generales.md` (o `criterios/propios.md`, que no se sube a GitHub).
 
 ## 9. Limpieza
 

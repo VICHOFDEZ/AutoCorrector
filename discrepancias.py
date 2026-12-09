@@ -113,7 +113,8 @@ def main():
     encabezado(ws, {"A": 8, "B": 12, "C": 12, "D": 8, "E": 10, "F": 11, "G": 14})
 
     ws = wb.create_sheet("Patrones")
-    ws.append(["Inciso", "IA", "Nota final (eMarking)", "Veces", "Pruebas (ej.)"])
+    ws.append(["Inciso", "IA", "Nota final (eMarking)", "Veces", "Pruebas (ej.)",
+               "¿Dónde lo guardo? (pauta = solo esta prueba · criterios = cualquier prueba)"])
     patrones = Counter((c[2], c[3], c[5]) for c in casos)
     for (inc, ia, hoy), n in patrones.most_common():
         ej = [str(c[1]) for c in casos if (c[2], c[3], c[5]) == (inc, ia, hoy)][:5]
@@ -138,7 +139,8 @@ def main():
     ruta = os.path.join(RAIZ, "discrepancias.xlsx")
     wb.save(ruta)
     print(f"✅ discrepancias.xlsx: {len(casos)} discrepancias en {sum(r['n'] for r in resumen.values())} incisos comparados.")
-    print("   Mira la hoja Patrones: los que se repiten 3+ veces (en rojo) son candidatos a caso frecuente en la pauta.")
+    print("   Mira la hoja Patrones: los que se repiten 3+ veces (en rojo) son candidatos a caso frecuente.")
+    print("   Si depende de esta prueba → casos_frecuentes de la pauta; si sirve para cualquiera → criterios/generales.md")
 
 
 if __name__ == "__main__":

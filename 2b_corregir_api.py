@@ -101,6 +101,16 @@ def sistema_lectura():
 _pautas = {}
 
 
+def criterios_generales():
+    """criterios/generales.md y criterios/propios.md (si existen): decisiones de calibración para cualquier prueba."""
+    texto = ""
+    for nombre in ("generales.md", "propios.md"):
+        ruta = os.path.join(RAIZ, "criterios", nombre)
+        if os.path.exists(ruta):
+            texto += f"\n\nCRITERIOS ({nombre}):\n" + leer(f"criterios/{nombre}")
+    return texto
+
+
 def sistema_evaluacion(it, args):
     clave = (it["pauta"], it["pregunta"])
     if clave not in _pautas:
@@ -110,7 +120,7 @@ def sistema_evaluacion(it, args):
         if args.extra:
             extra.append("Criterio extra del ayudante: " + args.extra)
         extra = [e for e in extra if e]
-        texto = leer("prompts/evaluar.md")
+        texto = leer("prompts/evaluar.md") + criterios_generales()
         if extra:
             texto += "\n\nSUPUESTOS DEL AYUDANTE (mandan sobre las reglas de arriba):\n- " + "\n- ".join(extra)
         texto += ("\n\nPAUTA (" + str(pauta.get("nombre", "")) + "), incisos de la pregunta " + it["pregunta"] + ":\n"

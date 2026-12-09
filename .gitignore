@@ -36,3 +36,6 @@ empaquetar.py
 # Pautas reales: nunca a GitHub (solo la de ejemplo)
 pautas/*
 !pautas/ejemplo.json
+
+# Criterios propios de cada usuario (no se suben)
+criterios/propios.md
